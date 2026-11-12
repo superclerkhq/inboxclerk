@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" aria-label="Website chat">
+  <circle cx="48" cy="48" r="48" fill="#2563eb"/>
+  <path
+    fill="#fff"
+    d="M48 18c-18.8 0-34 13-34 29 0 8.9 4.7 16.9 12.4 22.2L23 80l14.5-6.6c3.3.8 6.9 1.2 10.5 1.2 18.8 0 34-13 34-29S66.8 18 48 18z"
+  />
+  <circle cx="35" cy="47" r="5" fill="#2563eb"/>
+  <circle cx="48" cy="47" r="5" fill="#2563eb"/>
+  <circle cx="61" cy="47" r="5" fill="#2563eb"/>
+</svg>

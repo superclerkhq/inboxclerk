@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="referrer" content="same-origin" />
+    <script>
+      try {
+        if (localStorage.getItem("theme") !== "light") document.documentElement.classList.add("dark")
+      } catch {
+        document.documentElement.classList.add("dark")
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Replyclerk: the shared inbox where AI answers first</title>
+    <meta
+      name="description"
+      content="Free, open-source inbox for WhatsApp, Instagram, Messenger, Telegram, email, SMS and your website chat. AI answers your customers first and hands you the conversations that need a person."
+    />
+    <meta property="og:title" content="Replyclerk: the shared inbox where AI answers first" />
+    <meta
+      property="og:description"
+      content="Every customer conversation in one inbox. AI answers first; you take over when it matters. Free and open source."
+    />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
