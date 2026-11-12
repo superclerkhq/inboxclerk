@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test"
 
 import app from "../worker/index"
 
-const SITE = "https://replyclerk.test"
+const SITE = "https://deskclerk.test"
 const SUPERCLERK = "https://superclerk.test"
 const KEY = "sc_test_key"
 const env = { SUPERCLERK_URL: SUPERCLERK, SESSION_SECRET: "a-test-secret-of-at-least-32-characters" }
@@ -61,7 +61,7 @@ test("the client document names this copy, its callback and this computer's", as
   const document = await (await browser().request("/oauth/client.json")).json()
   expect(document).toEqual({
     client_id: `${SITE}/oauth/client.json`,
-    client_name: "Replyclerk",
+    client_name: "Deskclerk",
     client_uri: SITE,
     redirect_uris: [
       `${SITE}/oauth/callback`,
@@ -89,7 +89,7 @@ test("signing in sends the browser to Superclerk with PKCE and the scopes", asyn
   expect(authorize.searchParams.has("apps")).toBe(false)
   // Superclerk sends the browser back from another site, so this cookie alone is Lax.
   expect(begun.headers.get("set-cookie")).toMatch(
-    /^__Host-replyclerk_signin=[^;]+; Max-Age=3600; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
+    /^__Host-deskclerk_signin=[^;]+; Max-Age=3600; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
   )
 })
 
@@ -108,19 +108,19 @@ test("the callback trades the code with its verifier, and keeps the key in a coo
 
   expect(back.status).toBe(303)
   expect(back.headers.get("location")).toBe("/")
-  const session = back.headers.getSetCookie().find((cookie) => cookie.startsWith("__Host-replyclerk_session="))
+  const session = back.headers.getSetCookie().find((cookie) => cookie.startsWith("__Host-deskclerk_session="))
   expect(session).toMatch(/; Max-Age=31536000; Path=\/; HttpOnly; Secure; SameSite=Strict$/)
   expect(session).not.toContain(KEY)
-  expect([...visitor.cookies.keys()]).toEqual(["__Host-replyclerk_session"])
+  expect([...visitor.cookies.keys()]).toEqual(["__Host-deskclerk_session"])
   expect(await (await visitor.request("/api/session")).json()).toEqual({ workspace: WORKSPACE.name })
 })
 
-test("a copy on this computer signs in as replyclerk.com, with plain cookies", async () => {
+test("a copy on this computer signs in as deskclerk.io, with plain cookies", async () => {
   const { begun, authorize } = await signIn(browser("http://localhost:5173"))
-  expect(authorize.searchParams.get("client_id")).toBe("https://replyclerk.com/oauth/client.json")
+  expect(authorize.searchParams.get("client_id")).toBe("https://deskclerk.io/oauth/client.json")
   expect(authorize.searchParams.get("redirect_uri")).toBe("http://localhost:5173/oauth/callback")
   expect(begun.headers.get("set-cookie")).toMatch(
-    /^replyclerk_signin=[^;]+; Max-Age=3600; Path=\/; HttpOnly; SameSite=Lax$/,
+    /^deskclerk_signin=[^;]+; Max-Age=3600; Path=\/; HttpOnly; SameSite=Lax$/,
   )
 })
 
@@ -188,7 +188,7 @@ test("a sign-in lasts a year", async () => {
 test("an assistant sends the sign-in as a Bearer token to /mcp", async () => {
   const { visitor } = await signIn()
   const { token } = (await (await visitor.request("/api/assistant-token")).json()) as { token: string }
-  expect(token).toBe(visitor.cookies.get("__Host-replyclerk_session")!)
+  expect(token).toBe(visitor.cookies.get("__Host-deskclerk_session")!)
   const call = (bearer?: string) =>
     app.request(`${SITE}/mcp`, { method: "POST", headers: bearer ? { authorization: `Bearer ${bearer}` } : {} }, env)
 

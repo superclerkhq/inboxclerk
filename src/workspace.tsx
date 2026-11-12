@@ -5,7 +5,7 @@ import { ChatsCircle, PlugsConnected, Robot, Tray } from "@phosphor-icons/react"
 import { AssistantsView } from "@/components/assistants"
 import { ChannelsView } from "@/components/channels"
 import { EmptyState } from "@/components/common/empty-state"
-import { ReplyclerkMark } from "@/components/common/replyclerk-mark"
+import { DeskclerkMark } from "@/components/common/deskclerk-mark"
 import { InboxList } from "@/components/inbox/inbox-list"
 import { ConversationPanel } from "@/components/inbox/panel"
 import { Thread } from "@/components/inbox/thread"
@@ -38,10 +38,10 @@ export default function Workspace({ workspace }: { workspace: string }) {
     <div className="app-viewport flex min-h-0 overflow-hidden bg-background pt-[env(safe-area-inset-top)] text-foreground">
       <aside className="hidden w-[240px] shrink-0 flex-col bg-shelf shadow-[inset_-0.5px_0_0_var(--chrome-edge)] sm:flex">
         <div className="wordmark flex h-12 shrink-0 items-center gap-2 px-4 text-[18px] leading-none">
-          <ReplyclerkMark className="size-5" />
-          Replyclerk
+          <DeskclerkMark className="size-5" />
+          Deskclerk
         </div>
-        <nav aria-label={t("Replyclerk")} className={SHELF_LIST}>
+        <nav aria-label={t("Deskclerk")} className={SHELF_LIST}>
           {pages.map((entry) => (
             <ShelfLink key={entry.label} {...entry} />
           ))}
@@ -56,7 +56,7 @@ export default function Workspace({ workspace }: { workspace: string }) {
           </button>
         </form>
         <a
-          href="https://github.com/superclerkhq/replyclerk"
+          href="https://github.com/superclerkhq/deskclerk"
           target="_blank"
           rel="noreferrer"
           className="shrink-0 px-4 py-3 text-xs text-muted-foreground hover:text-foreground"

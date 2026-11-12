@@ -1,102 +1,111 @@
-/* The page a visitor sees before signing in. It is always light, like superclerk.com, whatever theme the app keeps:
-   lines are for cards and drawings, controls stand on quiet warm fills, and nothing casts a shadow. */
-.lp {
-  --ink: #0a0a0a;
-  --ink-2: #52525b;
-  --ink-3: #71717a;
-  --line: #e6e5e3;
-  --band: #faf9f8;
-  --fill: #f1f0ee;
-  --soft: #f6f5f3;
-  --violet: #6a60dd;
-  --ok: #15803d;
+/* The page a visitor sees before signing in. Always light, whatever theme the app keeps. Everything sits left, in the
+   order a message travels: it arrives, the AI answers or hands it over, you step in. Lines are for cards and drawings,
+   controls stand on quiet fills, nothing casts a shadow, and the desk log in the hero is the one thing that moves. */
+.dk {
+  --ink: #101413;
+  --ink-2: #4b5552;
+  --ink-3: #75807c;
+  --paper: #ffffff;
+  --lobby: #f4f6f3;
+  --line: #e1e5e0;
+  --fill: #eef1ed;
+  --desk: #1e6b52;
+  --desk-tint: #e5f1ea;
+  --attention: #a4520b;
+  --attention-tint: #fbf0e1;
   /* this scroller's own scrollbar (index.css) */
-  --border: #dcdbd8;
-  --muted-foreground: #a1a1aa;
+  --border: #d6dbd5;
+  --muted-foreground: #a1aaa6;
   color-scheme: light;
   overflow-y: auto;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-.lp-wrap {
-  width: min(1120px, calc(100% - 32px));
+.dk-wrap {
+  width: min(1160px, calc(100% - 32px));
   margin: 0 auto;
+}
+
+.dk h1,
+.dk-h2,
+.dk-logo {
+  font-family: "Outfit", var(--font-sans), sans-serif;
+  font-weight: 600;
 }
 
 /* ── Nav ── */
 
-.lp-nav {
+.dk-nav {
   position: sticky;
   top: 0;
   z-index: 10;
   padding-top: env(safe-area-inset-top);
-  background: rgb(255 255 255 / 0.86);
+  background: rgb(255 255 255 / 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-.lp-nav-row {
+.dk-nav-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
+  height: 64px;
 }
 
-.lp-logo {
+.dk-logo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 19px;
+  gap: 9px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 
-.lp-mark {
+.dk-mark {
   width: 22px;
   height: 22px;
 }
 
-.lp-nav-links {
+.dk-nav-links {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.lp-nav-link {
+.dk-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
+  gap: 7px;
+  height: 36px;
   padding: 0 12px;
-  border-radius: 9px;
+  border-radius: 10px;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
-  transition: color 150ms;
-}
-
-.lp-nav-signin {
   cursor: pointer;
 }
 
-.lp-nav-link:hover {
+.dk-nav-link:hover {
+  background: var(--fill);
   color: var(--ink);
 }
 
 /* ── Buttons ── */
 
-.lp-btn {
+.dk-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: 46px;
   padding: 0 20px;
-  border-radius: 11px;
-  font-size: 15px;
+  border-radius: 12px;
+  font-size: 15.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -104,918 +113,1038 @@
   transition: background-color 150ms;
 }
 
-.lp-btn-sm {
-  height: 34px;
+.dk-btn-sm {
+  height: 36px;
   padding: 0 14px;
-  border-radius: 9px;
+  border-radius: 10px;
   font-size: 14px;
 }
 
-.lp-btn-dark {
-  background: #111;
+.dk-btn-ink {
+  background: var(--ink);
   color: #fff;
 }
 
-.lp-btn-dark:hover {
-  background: #2b2b2b;
+.dk-btn-ink:hover {
+  background: #2a302e;
 }
 
-.lp-btn-soft {
+.dk-btn-soft {
   background: var(--fill);
   color: var(--ink);
 }
 
-.lp-btn-soft:hover {
-  background: #e8e7e4;
+.dk-btn-soft:hover {
+  background: #e4e8e3;
 }
 
-.lp-link {
-  color: var(--ink-2);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 3px;
+.dk :focus-visible {
+  outline: 2px solid var(--desk);
+  outline-offset: 2px;
 }
 
-.lp-link:hover {
-  color: var(--ink);
-}
+/* ── Hero: the promise on the left, the desk at work on the right ── */
 
-/* ── Hero ── */
-
-.lp-hero {
+.dk-hero {
   position: relative;
-  isolation: isolate;
-  padding: 72px 16px 0;
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: 64px;
+  align-items: center;
+  padding: 72px 0 96px;
 }
 
-/* faint drafting dots behind the title, fading out downward and away from the words */
-.lp-hero::before {
+.dk-hero::before {
   content: "";
   position: absolute;
-  inset: -60px 0 auto;
+  inset: -64px -16px auto;
   z-index: -1;
-  height: 620px;
-  background-image: radial-gradient(circle, rgb(106 96 221 / 0.13) 1px, transparent 1.6px);
-  background-size: 24px 24px;
-  mask-image:
-    radial-gradient(ellipse 60% 70% at 50% 40%, transparent 30%, #000 85%), linear-gradient(#000 60%, transparent);
-  mask-composite: intersect;
+  height: 640px;
+  background-image: radial-gradient(circle, rgb(30 107 82 / 0.14) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(#000 40%, transparent);
 }
 
-.lp-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--fill);
+.dk-hero h1 {
+  max-width: 11ch;
+  font-size: clamp(44px, 6.4vw, 80px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.dk-lede {
+  max-width: 34em;
+  margin-top: 24px;
   color: var(--ink-2);
-  font-size: 13.5px;
-  font-weight: 500;
-  transition: color 150ms;
+  font-size: 19px;
+  line-height: 1.55;
 }
 
-.lp-pill:hover {
-  color: var(--ink);
+.dk-problem {
+  max-width: 34em;
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--attention-tint);
+  color: var(--attention);
+  font-size: 14.5px;
 }
 
-.lp-hero h1 {
-  max-width: 880px;
-  margin: 22px auto 0;
-  font-size: clamp(42px, 7.4vw, 80px);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.048em;
-  text-wrap: balance;
-}
-
-.lp-sub {
-  max-width: 600px;
-  margin: 22px auto 0;
-  color: var(--ink-2);
-  font-size: clamp(17px, 1.6vw, 20px);
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-.lp-problem {
-  max-width: 520px;
-  margin: 24px auto 0;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #fef2f2;
-  color: #b91c1c;
-  font-size: 14px;
-}
-
-.lp-actions {
+.dk-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 10px;
   margin-top: 32px;
 }
 
-.lp-rows {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px 36px;
-  margin-top: 36px;
-}
-
-.lp-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.dk-fine {
+  margin-top: 16px;
   color: var(--ink-3);
-  font-size: 13.5px;
-  white-space: nowrap;
+  font-size: 14px;
 }
 
-.lp-row ul {
-  display: flex;
-  gap: 6px;
-}
-
-.lp-row li {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--fill);
-}
-
-.lp-row img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
-/* ── Product window ── */
-
-.lp-shot {
-  width: min(1120px, calc(100% - 32px));
-  margin: 64px auto 0;
-  padding: 0 8px 8px;
+/* The desk log: newest message on top, each with what came of it. */
+.dk-desk {
+  padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--band);
+  border-radius: 22px;
+  background: var(--lobby);
 }
 
-.lp-shot-bar {
-  position: relative;
+.dk-desk-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 8px;
+  justify-content: space-between;
+  padding: 10px 12px 12px;
+  font-size: 14px;
 }
 
-.lp-shot-bar i,
-.lp-term-bar i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #dedcd8;
-}
-
-.lp-shot-bar span {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 3px 40px;
-  border-radius: 7px;
-  background: var(--fill);
-  color: var(--ink-3);
-  font-size: 12px;
-}
-
-/* ── Sections ── */
-
-.lp-section {
-  padding-top: 128px;
-}
-
-.lp-head {
-  max-width: 680px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.lp-label {
+.dk-desk-head span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--violet);
-  font-size: 14px;
+  gap: 7px;
+  color: var(--desk);
+  font-size: 13px;
   font-weight: 500;
 }
 
-.lp-head h2,
-.lp-src-text h2,
-.lp-faq h2,
-.lp-close h2 {
-  margin-top: 14px;
-  font-size: clamp(32px, 4.2vw, 48px);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.042em;
-  text-wrap: balance;
+.dk-desk-head i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--desk);
 }
 
-.lp-head p {
-  margin-top: 16px;
-  color: var(--ink-2);
-  font-size: 17px;
-  line-height: 1.55;
-  text-wrap: balance;
+.dk-desk ol {
+  display: grid;
+  gap: 6px;
+  overflow: hidden;
 }
 
-.lp-card {
+.dk-ticket {
+  padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
+  border-radius: 14px;
+  background: var(--paper);
 }
 
-.lp-logos {
-  display: inline-flex;
-  flex: none;
-  gap: 3px;
+.dk-ticket:last-child {
+  mask-image: linear-gradient(#000 40%, transparent);
 }
 
-.lp-logos img {
+.dk-new {
+  animation: dk-arrive 520ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes dk-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.dk-ticket-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.dk-ticket-who img {
   width: 16px;
   height: 16px;
   object-fit: contain;
 }
 
-.lp-ok {
-  color: var(--ok);
+.dk-ticket-who span {
+  margin-left: auto;
+  color: var(--ink-3);
   font-size: 12px;
-  font-weight: 500;
 }
 
-/* ── Agents: the terminal, and the queue it fills ── */
-
-.lp-agents {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 880px;
-  margin: 32px auto 0;
-}
-
-.lp-agents li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 15px 0 11px;
-  border-radius: 11px;
-  background: var(--fill);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.lp-agents img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
-.lp-agent {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 12px;
-  margin-top: 40px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--band);
-}
-
-.lp-term {
-  padding: 0 20px 22px;
-  border-radius: 14px;
-  background: #141414;
-  color: #d4d4d8;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.65;
-}
-
-.lp-term-bar {
-  display: flex;
-  gap: 6px;
-  height: 38px;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.lp-term-bar i {
-  background: #333;
-}
-
-.lp-term p + p {
-  margin-top: 12px;
-}
-
-.lp-term p span {
-  color: #71717a;
-}
-
-/* a long line wraps under its words, not under the prompt sign */
-.lp-term-cmd,
-.lp-term-ask {
-  padding-left: 2ch;
-  text-indent: -2ch;
-}
-
-.lp-term-cmd {
-  color: #a1a1aa;
-  overflow-wrap: anywhere;
-}
-
-.lp-term-ask {
-  padding: 10px 12px 10px calc(12px + 2ch);
-  border-radius: 8px;
-  background: #1f1f1f;
-  color: #fafafa;
-}
-
-.lp-term .lp-term-tool {
+.dk-said {
   margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
-.lp-term .lp-term-tool span {
-  color: #4ade80;
-}
-
-.lp-term-tool em {
-  color: #71717a;
-  font-style: normal;
-}
-
-.lp-term-done {
-  color: #fafafa;
-}
-
-.lp-term-next i {
-  display: inline-block;
-  width: 0.6em;
-  height: 1.1em;
-  vertical-align: -0.2em;
-  background: #52525b;
-}
-
-.lp-queue {
-  padding: 16px;
-}
-
-.lp-queue-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 2px 4px 14px;
-}
-
-.lp-queue-head b {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.lp-queue-head span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ink-3);
-  font-size: 12.5px;
-}
-
-.lp-queue-head img {
-  width: 14px;
-  height: 14px;
-}
-
-.lp-queue ul {
-  display: grid;
-  gap: 6px;
-}
-
-.lp-queue li {
-  padding: 12px 14px;
-  border-radius: 11px;
-  background: var(--soft);
-}
-
-.lp-queue-when {
-  color: var(--ink-3);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.lp-queue li p {
-  margin-top: 3px;
-  font-size: 14px;
-  line-height: 1.45;
-  letter-spacing: -0.005em;
-}
-
-.lp-queue-to {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.dk-outcome {
   margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 
-/* ── Tools: three cards, each drawing running off its bottom edge ── */
+.dk-outcome span {
+  display: block;
+  margin-bottom: 1px;
+  font-size: 12px;
+  font-weight: 600;
+}
 
-.lp-tools {
+.dk-answered {
+  background: var(--desk-tint);
+  color: #1b3a30;
+}
+
+.dk-answered span {
+  color: var(--desk);
+}
+
+.dk-handed {
+  background: var(--attention-tint);
+  color: #4a2c0e;
+}
+
+.dk-handed span {
+  color: var(--attention);
+}
+
+/* ── Sections ── */
+
+.dk-band {
+  padding: 104px 0;
+  background: var(--lobby);
+}
+
+.dk-section {
+  padding-top: 120px;
+}
+
+.dk-h2 {
+  max-width: 20ch;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.dk-split-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 48px;
+  align-items: end;
+}
+
+.dk-split-head p {
+  color: var(--ink-2);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* A message's three steps, in the order they happen. */
+.dk-flow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 48px;
 }
 
-.lp-tool {
+.dk-flow > li {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  padding: 28px 28px 0;
+  padding: 26px 26px 28px;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: var(--band);
+  background: var(--paper);
 }
 
-.lp-tool h3 {
+.dk-step {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dk-flow h3 {
+  margin-top: 20px;
   font-size: 19px;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
-.lp-tool > p {
-  margin-top: 8px;
+.dk-flow > li > p {
+  margin-top: 6px;
   color: var(--ink-2);
   font-size: 15px;
   line-height: 1.5;
 }
 
-.lp-tool-art {
-  flex: 1;
-  margin-top: 28px;
-  padding: 16px 16px 20px;
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: 14px 14px 0 0;
-  background: #fff;
-}
-
-/* ── The drawn inbox: conversations, the open one, and its customer ── */
-
-.lp-inbox {
+.dk-channel-grid {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 240px;
-  min-height: 460px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #fff;
-  text-align: left;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 22px;
 }
 
-.lp-inbox-list {
-  padding: 14px 10px;
-  border-right: 1px solid var(--line);
-}
-
-.lp-inbox-title {
-  padding: 0 8px 10px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.lp-inbox-tabs {
+.dk-channel-grid li {
   display: flex;
-  gap: 4px;
-  padding: 0 4px 10px;
-  font-size: 12px;
-  color: var(--ink-3);
-}
-
-.lp-inbox-tabs span {
-  padding: 4px 8px;
-  border-radius: 8px;
-}
-
-.lp-inbox-tabs .lp-on {
-  background: var(--fill);
-  color: var(--ink);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--lobby);
+  font-size: 13px;
   font-weight: 500;
 }
 
-.lp-convo {
+.dk-channel-grid img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.dk-job {
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--lobby);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.dk-job span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dk-flow .dk-bubble {
+  margin-top: 10px;
+}
+
+.dk-needs {
   display: flex;
-  gap: 10px;
   align-items: center;
-  padding: 9px 8px;
-  border-radius: 10px;
+  gap: 12px;
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--lobby);
 }
 
-.lp-convo.lp-on {
-  background: var(--soft);
+.dk-needs div {
+  min-width: 0;
+  flex: 1;
 }
 
-.lp-who {
+.dk-needs b {
+  display: block;
+  font-size: 14px;
+}
+
+.dk-needs span {
+  display: block;
+  color: var(--attention);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.dk-needs i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--desk);
+}
+
+/* ── Bubbles and the bits of the app the drawings reuse ── */
+
+.dk-bubble {
+  width: fit-content;
+  max-width: 82%;
+  padding: 8px 13px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.dk-bubble small {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.dk-in {
+  border-top-left-radius: 6px;
+  background: var(--fill);
+}
+
+.dk-out {
+  margin-left: auto;
+  border-top-right-radius: 6px;
+  background: var(--desk-tint);
+}
+
+.dk-mine {
+  margin-left: auto;
+  border-top-right-radius: 6px;
+  background: #e9e7fb;
+}
+
+.dk-who {
   position: relative;
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  font-size: 11px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 11.5px;
   font-weight: 600;
 }
 
-.lp-who img {
+.dk-who img {
   position: absolute;
   right: -3px;
   bottom: -3px;
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   border-radius: 4px;
   background: #fff;
   box-shadow: 0 0 0 2px #fff;
   object-fit: contain;
 }
 
-.lp-convo div {
+.dk-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--lobby);
+  font-size: 13px;
+}
+
+.dk-banner div {
   min-width: 0;
   flex: 1;
 }
 
-.lp-convo b {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
+.dk-banner b {
+  display: block;
   font-weight: 600;
 }
 
-.lp-convo b em {
-  color: var(--ink-3);
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 400;
-}
-
-.lp-convo p {
-  overflow: hidden;
-  color: var(--ink-3);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lp-convo p i {
-  color: #b45309;
-  font-style: normal;
-  font-weight: 500;
-}
-
-.lp-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--violet);
-}
-
-.lp-inbox-thread {
-  display: flex;
-  flex-direction: column;
-  padding: 18px 22px;
-}
-
-.lp-inbox-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 12px;
-}
-
-.lp-inbox-head div {
-  flex: 1;
-}
-
-.lp-inbox-head b {
-  display: block;
-  font-size: 13.5px;
-}
-
-.lp-inbox-head small {
-  color: var(--ink-3);
-  font-size: 11.5px;
-}
-
-.lp-take {
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: #e8f5ec;
-  color: var(--ok);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.lp-banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--soft);
-  font-size: 12.5px;
+.dk-banner span {
   color: var(--ink-2);
 }
 
-.lp-banner b {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.lp-banner span {
-  flex: 1;
-}
-
-.lp-banner em {
-  padding: 4px 9px;
+.dk-banner em {
+  flex: none;
+  padding: 5px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 12px;
+  border-radius: 9px;
+  background: var(--paper);
+  font-size: 12.5px;
   font-style: normal;
   font-weight: 500;
 }
 
-.lp-bubbles {
+.dk-thread {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  justify-content: flex-end;
   gap: 10px;
   padding-top: 16px;
 }
 
-.lp-bubble {
-  max-width: 78%;
-  padding: 8px 13px;
-  border-radius: 16px;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.lp-bubble small {
-  display: block;
-  margin-bottom: 2px;
-  color: var(--ink-3);
-  font-size: 10.5px;
-}
-
-.lp-in {
-  align-self: flex-start;
-  border-top-left-radius: 6px;
-  background: var(--fill);
-}
-
-.lp-out {
-  align-self: flex-end;
-  border-top-right-radius: 6px;
-  background: #ecebfc;
-}
-
-.lp-reply {
+.dk-chips {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 16px;
-  padding: 10px 10px 10px 14px;
-  border-radius: 14px;
-  background: var(--soft);
-  color: var(--ink-3);
-  font-size: 12.5px;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
 }
 
-.lp-reply i {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--ink);
-}
-
-.lp-inbox-side {
-  padding: 14px 12px;
-  border-left: 1px solid var(--line);
-}
-
-.lp-side-card {
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--soft);
-  font-size: 12px;
-}
-
-.lp-side-card + .lp-side-card {
-  margin-top: 8px;
-}
-
-.lp-side-card b {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 12.5px;
-}
-
-.lp-side-card p {
-  color: var(--ink-2);
-  line-height: 1.45;
-}
-
-.lp-chip {
+.dk-chips span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin: 6px 4px 0 0;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: #fff;
-  color: var(--ink-2);
-  font-size: 11px;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--chip);
+  font-size: 12px;
+  font-weight: 500;
 }
 
-.lp-chip::before {
+.dk-chips span::before {
   content: "";
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: currentColor;
-  opacity: 0.6;
 }
 
-/* A feature card's drawing reuses the inbox's own parts. */
-.lp-tool-art .lp-bubbles {
-  padding-top: 0;
-}
+/* ── The inbox, drawn in a window ── */
 
-.lp-tool-art .lp-convo + .lp-convo {
-  margin-top: 2px;
-}
-
-/* ── Open source: the pitch beside the repository as it is, then what signing in gives away ── */
-
-.lp-src {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: 56px;
-  padding: 56px;
+.dk-window {
+  margin-top: 48px;
+  padding: 0 8px 8px;
   border: 1px solid var(--line);
-  border-radius: 24px;
-  background: var(--band);
+  border-radius: 20px;
+  background: var(--lobby);
 }
 
-.lp-src-text p {
-  max-width: 440px;
+.dk-window-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 8px;
+}
+
+.dk-window-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d5dad4;
+}
+
+.dk-window-bar span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 44px;
+  border-radius: 7px;
+  background: var(--fill);
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.dk-inbox {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr) 250px;
+  min-height: 480px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.dk-inbox-list {
+  padding: 16px 10px;
+  border-right: 1px solid var(--line);
+}
+
+.dk-inbox-title {
+  padding: 0 8px 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dk-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 4px 12px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.dk-tabs span {
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+
+.dk-tabs .dk-on {
+  background: var(--fill);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.dk-convo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 11px;
+}
+
+.dk-convo.dk-on {
+  background: var(--lobby);
+}
+
+.dk-convo div {
+  min-width: 0;
+  flex: 1;
+}
+
+.dk-convo b {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.dk-convo em {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.dk-convo p {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dk-convo p i {
+  color: var(--attention);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.dk-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--desk);
+}
+
+.dk-inbox-thread {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 24px;
+}
+
+.dk-inbox-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+}
+
+.dk-inbox-head div {
+  flex: 1;
+}
+
+.dk-inbox-head b {
+  display: block;
+  font-size: 14px;
+}
+
+.dk-inbox-head small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.dk-resolve {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: var(--desk-tint);
+  color: var(--desk);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.dk-thread-fill {
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.dk-compose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-top: 16px;
+  padding: 10px 10px 10px 15px;
+  border-radius: 15px;
+  background: var(--lobby);
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.dk-compose i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.dk-inbox-side {
+  padding: 16px 12px;
+  border-left: 1px solid var(--line);
+}
+
+.dk-side-card {
+  padding: 13px;
+  border-radius: 12px;
+  background: var(--lobby);
+  font-size: 12.5px;
+}
+
+.dk-side-card + .dk-side-card {
+  margin-top: 8px;
+}
+
+.dk-side-card b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+}
+
+.dk-side-card p {
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+/* ── What you control: one tall tile, two beside it, one across ── */
+
+.dk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "take snooze contact"
+    "take status status";
+  gap: 12px;
+  margin-top: 48px;
+}
+
+.dk-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--lobby);
+}
+
+.dk-tile-tall {
+  grid-area: take;
+}
+
+.dk-grid .dk-tile:nth-child(2) {
+  grid-area: snooze;
+}
+
+.dk-grid .dk-tile:nth-child(3) {
+  grid-area: contact;
+}
+
+.dk-tile-wide {
+  grid-area: status;
+}
+
+.dk-tile h3 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.dk-tile > p {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.dk-art {
+  flex: 1;
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+/* The taken-over chat reads from the bottom, as a thread does, so the tile's height never leaves a gap under it. */
+.dk-art-thread {
+  display: flex;
+  flex-direction: column;
+}
+
+.dk-menu {
+  display: grid;
+  gap: 2px;
+  font-size: 13.5px;
+}
+
+.dk-menu li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.dk-menu li span {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.dk-menu .dk-menu-head {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dk-menu .dk-on {
+  background: var(--fill);
+}
+
+.dk-contact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dk-contact b {
+  display: block;
+  font-size: 14.5px;
+}
+
+.dk-contact span {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.dk-art .dk-chips span {
+  background: var(--lobby);
+}
+
+.dk-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--lobby);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dk-statuses {
+  display: grid;
+  gap: 14px;
+}
+
+.dk-statuses p {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.dk-statuses .dk-bubble {
+  max-width: 100%;
+}
+
+.dk-statuses em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-style: normal;
+  text-align: right;
+}
+
+.dk-statuses .dk-sent {
+  color: var(--desk);
+}
+
+.dk-statuses .dk-failed {
+  color: #b42318;
+}
+
+/* ── Agents: the words and the address on the left, what they did on the right ── */
+
+.dk-agents {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  gap: 64px;
+  align-items: center;
+}
+
+.dk-agents-text > p {
+  max-width: 32em;
+  margin-top: 18px;
   color: var(--ink-2);
   font-size: 17px;
   line-height: 1.55;
 }
 
-.lp-src-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 32px;
+.dk-url {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--lobby);
+  font-family: var(--font-mono);
+  font-size: 14px;
 }
 
-.lp-repo {
+.dk-agent-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.dk-agent-logos li {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+
+.dk-agent-logos img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
+.dk-card {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--lobby);
+}
+
+.dk-at-work {
   padding: 8px;
 }
 
-.lp-repo-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 10px 14px;
-  color: var(--ink-2);
-  font-size: 14.5px;
-}
-
-.lp-repo-head b {
-  color: var(--ink);
+.dk-at-work-head {
+  padding: 10px 12px 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
-.lp-repo-head em {
-  margin-left: auto;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--fill);
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 500;
-}
-
-.lp-repo ul {
+.dk-at-work ul {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
-.lp-repo li {
+.dk-at-work li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--soft);
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.dk-at-work img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.dk-at-work li div {
+  min-width: 0;
+  flex: 1;
+}
+
+.dk-at-work b {
+  display: block;
+  font-size: 14px;
+}
+
+.dk-at-work span {
+  display: block;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.dk-at-work time {
+  flex: none;
   color: var(--ink-3);
+  font-size: 12.5px;
 }
 
-.lp-repo code {
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 13px;
+/* ── Open source ── */
+
+.dk-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 48px;
+  align-items: start;
 }
 
-.lp-repo li span {
-  margin-left: auto;
-  font-size: 13px;
-  text-align: right;
-}
-
-.lp-trust {
+.dk-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px;
-  margin-top: 48px;
-  padding: 0 8px;
+  gap: 12px;
 }
 
-.lp-trust-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--fill);
+.dk-facts li {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
 }
 
-.lp-trust b {
-  display: block;
-  margin-top: 14px;
+.dk-facts b {
   font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 
-.lp-trust p {
+.dk-facts p {
   margin-top: 6px;
   color: var(--ink-2);
-  font-size: 14.5px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-/* ── Questions ── */
+/* ── Questions: the heading holds its place while the answers open ── */
 
-.lp-faq {
+.dk-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.dk-faq > div {
   display: grid;
   gap: 8px;
-  max-width: 760px;
 }
 
-.lp-faq h2 {
-  margin: 0 0 32px;
-  text-align: center;
-}
-
-.lp-faq details {
+.dk-faq details {
   border-radius: 16px;
-  background: var(--soft);
+  background: var(--lobby);
 }
 
-.lp-faq summary {
+.dk-faq summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1028,175 +1157,203 @@
   letter-spacing: -0.015em;
 }
 
-.lp-faq summary::-webkit-details-marker {
+.dk-faq summary::-webkit-details-marker {
   display: none;
 }
 
-.lp-faq summary svg {
+.dk-faq summary svg {
   flex: none;
   color: var(--ink-3);
   transition: transform 200ms;
 }
 
-.lp-faq details[open] summary svg {
+.dk-faq details[open] summary svg {
   transform: rotate(45deg);
 }
 
-.lp-faq details p {
+.dk-faq details p {
+  max-width: 44em;
   padding: 0 22px 20px;
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: 15.5px;
   line-height: 1.6;
 }
 
-/* ── Close and foot ── */
+/* ── Close and footer ── */
 
-.lp-close {
-  padding: 144px 16px 120px;
-  text-align: center;
-}
-
-.lp-close p {
-  margin: 16px auto 32px;
-  color: var(--ink-2);
-  font-size: 17px;
-}
-
-.lp-foot {
+.dk-close {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 0 max(40px, env(safe-area-inset-bottom));
+  gap: 28px;
+  margin-top: 120px;
+  padding: 40px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--lobby);
 }
 
-.lp-foot .lp-logo {
+.dk-close-mark {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  color: var(--desk);
+}
+
+.dk-close div {
+  flex: 1;
+}
+
+.dk-close p {
+  margin-top: 8px;
+  color: var(--ink-2);
   font-size: 16px;
 }
 
-.lp-foot .lp-logo img {
-  width: 18px;
-  height: 18px;
+.dk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 40px 0 48px;
 }
 
-.lp-foot-links {
+.dk-foot-links {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
   color: var(--ink-3);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
-.lp-foot-links a:hover {
+.dk-foot-links a:hover {
   color: var(--ink);
 }
 
 /* ── Narrow screens ── */
 
-@media (max-width: 900px) {
-  .lp-inbox {
-    grid-template-columns: 260px minmax(0, 1fr);
-  }
-
-  .lp-inbox-side {
-    display: none;
-  }
-
-  .lp-agent,
-  .lp-tools,
-  .lp-src,
-  .lp-trust {
+@media (max-width: 960px) {
+  .dk-hero,
+  .dk-agents,
+  .dk-open,
+  .dk-faq,
+  .dk-split-head {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .lp-src {
-    gap: 36px;
-    padding: 36px 28px 28px;
+  .dk-hero {
+    gap: 48px;
+    padding: 48px 0 72px;
   }
 
-  .lp-trust {
-    gap: 28px;
+  .dk-split-head {
+    gap: 16px;
+  }
+
+  .dk-flow,
+  .dk-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dk-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "take take"
+      "snooze contact"
+      "status status";
+  }
+
+  .dk-inbox {
+    grid-template-columns: 270px minmax(0, 1fr);
+  }
+
+  .dk-inbox-side {
+    display: none;
   }
 }
 
-@media (max-width: 560px) {
-  .lp-inbox {
+@media (max-width: 600px) {
+  .dk-hero h1 {
+    font-size: 44px;
+  }
+
+  .dk-lede {
+    font-size: 17px;
+  }
+
+  .dk-actions .dk-btn {
+    width: 100%;
+  }
+
+  .dk-actions form {
+    display: contents;
+  }
+
+  .dk-band {
+    padding: 80px 0;
+  }
+
+  .dk-section {
+    padding-top: 88px;
+  }
+
+  .dk-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "take"
+      "snooze"
+      "contact"
+      "status";
+  }
+
+  .dk-inbox {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
 
-  .lp-inbox-list {
+  .dk-inbox-list {
     display: none;
   }
 
-  .lp-inbox-thread {
+  .dk-inbox-thread {
     padding: 14px;
   }
 
-  .lp-hero {
-    padding-top: 48px;
-  }
-
-  .lp-actions .lp-btn {
-    width: 100%;
-  }
-
-  .lp-actions form {
-    display: contents;
-  }
-
-  .lp-shot {
-    margin-top: 48px;
+  .dk-window {
     padding: 0 4px 4px;
-    border-radius: 12px;
+    border-radius: 14px;
   }
 
-  .lp-shot-bar {
-    height: 28px;
+  .dk-window-bar {
+    height: 30px;
   }
 
-  .lp-shot-bar span {
+  .dk-window-bar span {
     display: none;
   }
 
-  .lp-section {
-    padding-top: 96px;
+  .dk-close {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px;
   }
 
-  .lp-tool {
-    padding: 22px 22px 0;
-  }
-
-  .lp-src {
-    padding: 28px 16px 16px;
-  }
-
-  .lp-src-text {
-    padding: 0 6px;
-  }
-
-  .lp-src-actions .lp-btn {
+  .dk-close .dk-btn {
     width: 100%;
   }
 
-  /* the file and what it holds stack, the words under the name */
-  .lp-repo li {
-    flex-wrap: wrap;
-    row-gap: 2px;
+  .dk-foot {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .lp-repo li span {
-    flex-basis: 100%;
-    margin-left: 26px;
-    text-align: left;
-  }
-
-  .lp-agent {
-    padding: 8px;
-  }
-
-  .lp-nav-link span,
-  .lp-nav-signin {
+  .dk-hide-narrow,
+  .dk-nav-link span {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-new {
+    animation: none;
   }
 }

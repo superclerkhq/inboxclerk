@@ -1,12 +1,12 @@
-# Replyclerk
+# Deskclerk
 
 One inbox for WhatsApp, Instagram, Messenger, Telegram, Gmail, text messages and your website chat, where AI answers your customers first and hands you the conversations that need a person. Free and open source.
 
-Use it at **[replyclerk.com](https://replyclerk.com)**, or deploy your own copy in one click:
+Use it at **[deskclerk.io](https://deskclerk.io)**, or deploy your own copy in one click:
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/superclerkhq/replyclerk)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/superclerkhq/deskclerk)
 
-Replyclerk runs on the [Superclerk API](https://docs.superclerk.com). There's no database to run and no developer app to register with Meta or Google: you sign in with Superclerk, your channels connect through it, the AI runs there, and your conversations and contacts live in your Superclerk workspace.
+Deskclerk runs on the [Superclerk API](https://docs.superclerk.com). There's no database to run and no developer app to register with Meta or Google: you sign in with Superclerk, your channels connect through it, the AI runs there, and your conversations and contacts live in your Superclerk workspace.
 
 ## What's inside
 
@@ -45,7 +45,7 @@ echo "SESSION_SECRET=$(openssl rand -base64 32)" > .dev.vars
 bun run dev
 ```
 
-Open <http://localhost:5173> and sign in. Superclerk can't reach your computer to read its address, so a local copy signs in as replyclerk.com, which allows sending you back to localhost.
+Open <http://localhost:5173> and sign in. Superclerk can't reach your computer to read its address, so a local copy signs in as deskclerk.io, which allows sending you back to localhost.
 
 The screens live in `src/components`, the calls to Superclerk in `src/lib/inbox.ts`, and the whole server is one file, `worker/index.ts`, built on [Hono](https://hono.dev). `bun test` runs its tests and `bun run typecheck` checks the types; CI runs both on every push.
 
@@ -55,8 +55,8 @@ The screens live in `src/components`, the calls to Superclerk in `src/lib/inbox.
 
 ```
 https://api.superclerk.com/oauth/authorize
-  ?client_id=https://replyclerk.com/oauth/client.json
-  &redirect_uri=https://replyclerk.com/oauth/callback
+  ?client_id=https://deskclerk.io/oauth/client.json
+  &redirect_uri=https://deskclerk.io/oauth/callback
   &scope=inbox:write contacts:write connections:write
   &code_challenge=…
 ```
@@ -65,7 +65,7 @@ https://api.superclerk.com/oauth/authorize
 - **`scope` is what the app may do.** `inbox:write` covers your Inbox: its accounts, conversations and messages, replying, taking over and handing back, and setting AI up. `contacts:write` covers contacts and their notes and tags. `connections:write` covers connecting accounts. Each includes reading. Deals, tasks, workflows and the rest of your workspace stay out of reach.
 - **Allow sends you back with a one-time code.** The Worker trades it, along with a [PKCE](https://oauth.net/2/pkce/) verifier only it knows, for an API key with exactly that access.
 
-Only workspace admins can approve, and the key acts as the admin who did: Replyclerk shows the accounts that admin connected, and replies go out as your team. Signing out revokes the key; so does removing it in Superclerk under Settings, Developer API. `SCOPE` sits at the top of `worker/index.ts`.
+Only workspace admins can approve, and the key acts as the admin who did: Deskclerk shows the accounts that admin connected, and replies go out as your team. Signing out revokes the key; so does removing it in Superclerk under Settings, Developer API. `SCOPE` sits at the top of `worker/index.ts`.
 
 The Worker itself keeps nothing:
 
@@ -73,14 +73,14 @@ The Worker itself keeps nothing:
 Browser or AI assistant → worker/index.ts on Cloudflare → api.superclerk.com
 ```
 
-Your key is encrypted with `SESSION_SECRET` into a cookie that lasts a year, as a standard encrypted JWT ([JWE](https://www.rfc-editor.org/rfc/rfc7516), with [jose](https://github.com/panva/jose)). Page scripts can't read it, and the browser sends it only with Replyclerk's own requests, over HTTPS. On each call the Worker decrypts it and passes the call on to Superclerk, which enforces the key's scopes: the [backend-for-frontend pattern](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps) for browser apps.
+Your key is encrypted with `SESSION_SECRET` into a cookie that lasts a year, as a standard encrypted JWT ([JWE](https://www.rfc-editor.org/rfc/rfc7516), with [jose](https://github.com/panva/jose)). Page scripts can't read it, and the browser sends it only with Deskclerk's own requests, over HTTPS. On each call the Worker decrypts it and passes the call on to Superclerk, which enforces the key's scopes: the [backend-for-frontend pattern](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps) for browser apps.
 
 ## AI assistants
 
-Replyclerk is also an MCP server, at `/mcp`. Its **AI assistants** page gives you a token and a ready command for each client:
+Deskclerk is also an MCP server, at `/mcp`. Its **AI assistants** page gives you a token and a ready command for each client:
 
 ```sh
-claude mcp add --transport http replyclerk https://replyclerk.com/mcp --header "Authorization: Bearer <token>"
+claude mcp add --transport http deskclerk https://deskclerk.io/mcp --header "Authorization: Bearer <token>"
 ```
 
 Assistants can do what your sign-in allows: list and read conversations, reply, take over and hand back, change a conversation's status, find and keep contacts, and set AI up on accounts. Signing out of the browser the token came from disconnects them.

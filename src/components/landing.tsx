@@ -1,27 +1,13 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CaretRight,
-  ChatsCircle,
-  Code,
-  FileText,
-  FileTs,
-  FolderSimple,
-  GithubLogo,
-  Key,
-  LockSimple,
-  Plus,
-  Robot,
-  SignOut,
-} from "@phosphor-icons/react"
-import type { CSSProperties, ReactNode } from "react"
+import { Check, GithubLogo, Plus } from "@phosphor-icons/react"
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 
-import { ReplyclerkMark } from "@/components/common/replyclerk-mark"
+import { DeskclerkMark } from "@/components/common/deskclerk-mark"
 import "./landing.css"
 
-const REPOSITORY = "https://github.com/superclerkhq/replyclerk"
+const REPOSITORY = "https://github.com/superclerkhq/deskclerk"
 const DEPLOY = `https://deploy.workers.cloudflare.com/?url=${REPOSITORY}`
-const SITE = "replyclerk.com"
+const SITE = "deskclerk.io"
+
 const CHANNELS: [name: string, logo: string][] = [
   ["WhatsApp", "/logos/whatsapp.svg"],
   ["Instagram", "/logos/instagram.png"],
@@ -41,336 +27,387 @@ const AGENTS: [name: string, logo: string][] = [
   ["Any MCP client", "/logos/mcp.svg"],
 ]
 
-// One example business throughout, so every drawing tells the same afternoon.
-const CONVERSATIONS = [
+// One cleaning business throughout, so every drawing tells the same afternoon at the same desk.
+type Ticket = { channel: string; logo: string; who: string; said: string } & (
+  | { answered: string; seconds: number }
+  | { handed: string }
+)
+const DESK: Ticket[] = [
   {
-    name: "Dana Lee",
+    channel: "WhatsApp",
     logo: "/logos/whatsapp.svg",
-    hue: 264,
-    when: "2m",
-    text: "Can I move Saturday's cleaning to 3pm?",
-    note: "Handed off",
-    waiting: true,
+    who: "Dana Lee",
+    said: "Can I move Saturday’s cleaning to 3pm?",
+    answered: "Done: Saturday at 3pm. See you then!",
+    seconds: 4,
   },
   {
-    name: "Marco Ruiz",
+    channel: "Instagram",
     logo: "/logos/instagram.png",
-    hue: 145,
-    when: "8m",
-    text: "Booked for Friday at 10. See you then!",
-    note: "",
+    who: "Marco Ruiz",
+    said: "How much for a 2-bedroom?",
+    answered: "A 2-bedroom deep clean is $140. Want a time this week?",
+    seconds: 3,
   },
+  {
+    channel: "Gmail",
+    logo: "/logos/gmail.svg",
+    who: "Priya Shah",
+    said: "I was charged twice for last week.",
+    handed: "A billing question: she was charged twice.",
+  },
+  {
+    channel: "Text",
+    logo: "/logos/phone.svg",
+    who: "+1 415 555 0142",
+    said: "Do you cover Oakland?",
+    answered: "We do! The first visit is $89.",
+    seconds: 2,
+  },
+  {
+    channel: "Messenger",
+    logo: "/logos/facebook.svg",
+    who: "Sam Ortiz",
+    said: "Are you open on Sunday?",
+    answered: "Sundays 10 to 4. Shall I book you in?",
+    seconds: 5,
+  },
+  {
+    channel: "Telegram",
+    logo: "/logos/telegram.svg",
+    who: "Lena Koch",
+    said: "Your cleaner broke a vase today.",
+    handed: "Damage report. She’s upset.",
+  },
+  {
+    channel: "Website chat",
+    logo: "/logos/website.svg",
+    who: "Visitor",
+    said: "Do you bring your own supplies?",
+    answered: "Yes, and they’re all eco-friendly.",
+    seconds: 3,
+  },
+]
+const VISIBLE = 4
+
+const CONVERSATIONS = [
   {
     name: "Priya Shah",
     logo: "/logos/gmail.svg",
     hue: 330,
-    when: "21m",
-    text: "Here's the quote for the full house…",
-    note: "",
+    when: "1m",
+    text: "I was charged twice for last week.",
+    waiting: true,
   },
   {
-    name: "+1 415 555 0142",
-    logo: "/logos/phone.svg",
+    name: "Lena Koch",
+    logo: "/logos/telegram.svg",
     hue: 45,
-    when: "1h",
-    text: "Do you cover Oakland?",
-    note: "Your team",
+    when: "6m",
+    text: "Your cleaner broke a vase today.",
+    waiting: true,
   },
+  { name: "Dana Lee", logo: "/logos/whatsapp.svg", hue: 264, when: "9m", text: "Done: Saturday at 3pm. See you then!" },
+  { name: "Marco Ruiz", logo: "/logos/instagram.png", hue: 145, when: "14m", text: "A 2-bedroom deep clean is $140…" },
 ]
-const REPLIED = [
-  { who: "Dana Lee · WhatsApp", text: "3pm Saturday works. You're all set, and I've noted the side gate code." },
-  { who: "Sam Ortiz · Messenger", text: "We're open until 6 today. Want me to book you a slot?" },
-  { who: "+1 415 555 0142 · Text", text: "Yes, we cover Oakland. The first visit is $89." },
+const AT_WORK: [agent: string, logo: string, did: string, when: string][] = [
+  ["Claude Code", "/logos/claudecode.svg", "Replied to Priya Shah on Gmail", "2m ago"],
+  ["Codex", "/logos/codex.svg", "Added a note on Lena Koch", "18m ago"],
+  ["Cursor", "/logos/cursor.svg", "Hid Marco Ruiz’s conversation until Monday", "1h ago"],
 ]
-
-// The repository as it is: the server is one file, and there's no database to set up.
-const REPO: [icon: ReactNode, name: string, what: string][] = [
-  [<FileTs key="i" size={16} aria-hidden />, "worker/index.ts", "The whole server, one file"],
-  [<FolderSimple key="i" size={16} aria-hidden />, "src/components/inbox", "Every screen you use"],
-  [<FileTs key="i" size={16} aria-hidden />, "test/worker.test.ts", "Tested on every push"],
-  [<FileText key="i" size={16} aria-hidden />, "wrangler.jsonc", "One Worker, no database"],
+const FACTS: [title: string, text: string][] = [
+  ["MIT licensed", "Read every line, change what you like, run it as your own."],
+  ["One Worker, no database", "Deploy a copy on Cloudflare’s free plan in about two minutes."],
+  ["No keys to paste", "Sign in with Superclerk. Your sign-in stays sealed in your browser, and signing out ends it."],
 ]
-const TRUST: [icon: ReactNode, title: string, text: string][] = [
-  [
-    <Key key="i" size={16} weight="bold" aria-hidden />,
-    "No keys to paste",
-    "Sign in with Superclerk. Your channels connect there, and your conversations live in your workspace.",
-  ],
-  [
-    <LockSimple key="i" size={16} weight="bold" aria-hidden />,
-    "Only what it needs",
-    "Replyclerk sees your inbox and your contacts, nothing else. Your sign-in is sealed in your browser.",
-  ],
-  [
-    <SignOut key="i" size={16} weight="bold" aria-hidden />,
-    "Yours to end",
-    "Signing out ends Replyclerk’s access, and disconnects the agents you set up from that browser.",
-  ],
-]
-
 const FAQ: [question: string, answer: ReactNode][] = [
   [
-    "Is Replyclerk free?",
-    "Yes. Replyclerk is free and open source under the MIT license. Use it here, or run your own copy on Cloudflare’s free plan. The AI’s replies run on your Superclerk workspace.",
+    "Is Deskclerk free?",
+    "Yes. Deskclerk is free and open source under the MIT license. Use it here, or run your own copy on Cloudflare’s free plan. The AI’s replies run on your Superclerk workspace.",
   ],
   [
     "Which channels does it answer?",
     "WhatsApp, Instagram, Messenger, Telegram, Gmail, text messages and your website chat. Instagram, Messenger and Gmail connect right here; the others set up once in Superclerk and show up here.",
   ],
   [
-    "What does the AI do, and when do I step in?",
-    "It answers every customer first, from the job you give it: booking, quoting, answering questions. When it needs a person it hands the conversation to you, and it waits under Needs you. Take any conversation over with one click, and hand it back when you’re done.",
+    "When does a conversation come to me?",
+    "When the AI’s job says so, such as a complaint or a billing question, or whenever you take one over. It waits under Needs you with the reason. Hand it back when you’re done and the AI picks up where you left off.",
   ],
   [
     "Can my AI agent use it?",
-    "Yes. Open AI assistants in Replyclerk for a ready command for Claude Code and Codex, or a server URL and header for Cursor and any other MCP client. Your agent can read conversations, reply and keep contacts.",
+    "Yes. Open AI assistants in Deskclerk for a ready command for Claude Code and Codex, or a server URL and header for Cursor and any other MCP client. Your agent reads conversations, replies and keeps contacts, as you.",
   ],
   [
-    "Why sign in with Superclerk?",
-    "Superclerk is where your channels connect, the AI runs and your conversations live, so there’s no database to run and no developer app to register with Meta or Google.",
+    "What can Deskclerk see?",
+    "Your inbox and your contacts, nothing else in your Superclerk workspace. Signing out ends its access, and disconnects any agent you set up from that browser.",
   ],
 ]
 
-/** What a visitor sees until this browser signs in to Superclerk: what Replyclerk is, and the way in. */
+/** What a visitor sees until this browser signs in to Superclerk: what Deskclerk is, and the way in. */
 export function Landing({ problem }: { problem?: string }) {
   return (
-    <main className="lp app-viewport">
-      <header className="lp-nav">
-        <div className="lp-wrap lp-nav-row">
-          <a href="/" className="wordmark lp-logo">
-            <ReplyclerkMark className="lp-mark" />
-            Replyclerk
+    <main className="dk app-viewport">
+      <header className="dk-nav">
+        <div className="dk-wrap dk-nav-row">
+          <a href="/" className="dk-logo">
+            <DeskclerkMark className="dk-mark" />
+            Deskclerk
           </a>
-          <nav className="lp-nav-links">
-            <a href={REPOSITORY} className="lp-nav-link">
+          <nav className="dk-nav-links">
+            <a href={REPOSITORY} className="dk-nav-link">
               <GithubLogo size={17} weight="fill" aria-hidden />
               <span>GitHub</span>
             </a>
-            <SignIn className="lp-nav-link lp-nav-signin">Sign in</SignIn>
-            <SignIn className="lp-btn lp-btn-dark lp-btn-sm">Get started free</SignIn>
+            <SignIn className="dk-nav-link dk-hide-narrow">Sign in</SignIn>
+            <SignIn className="dk-btn dk-btn-ink dk-btn-sm">Get started free</SignIn>
           </nav>
         </div>
       </header>
 
-      <section className="lp-hero" aria-labelledby="lp-title">
-        <a href={REPOSITORY} className="lp-pill">
-          Free and open source
-          <CaretRight size={12} weight="bold" aria-hidden />
-        </a>
-        <h1 id="lp-title">The inbox where AI answers first</h1>
-        <p className="lp-sub">
-          Every customer message, from every channel, in one inbox. The AI answers in seconds and hands you the ones
-          that need a person.
-        </p>
-        {problem && (
-          <p role="alert" className="lp-problem">
-            {problem}
+      <section className="dk-wrap dk-hero" aria-labelledby="dk-title">
+        <div className="dk-hero-text">
+          <h1 id="dk-title">Your front desk, open for every message.</h1>
+          <p className="dk-lede">
+            Deskclerk answers your customers on WhatsApp, Instagram, Messenger, email and text within seconds, and hands
+            you the ones that need a person.
           </p>
-        )}
-        <div className="lp-actions">
-          <SignIn className="lp-btn lp-btn-dark">
-            Get started free
-            <ArrowRight size={16} weight="bold" aria-hidden />
-          </SignIn>
-          <a href={REPOSITORY} className="lp-btn lp-btn-soft">
-            <GithubLogo size={17} weight="fill" aria-hidden />
-            View the code
-          </a>
+          {problem && (
+            <p role="alert" className="dk-problem">
+              {problem}
+            </p>
+          )}
+          <div className="dk-actions">
+            <SignIn className="dk-btn dk-btn-ink">Get started free</SignIn>
+            <a href={REPOSITORY} className="dk-btn dk-btn-soft">
+              <GithubLogo size={17} weight="fill" aria-hidden />
+              View the code
+            </a>
+          </div>
+          <p className="dk-fine">Free and open source. Runs on your Superclerk workspace.</p>
         </div>
-        <div className="lp-rows">
-          <div className="lp-row">
-            <span>Answers on</span>
-            <ul>
-              {CHANNELS.map(([name, logo]) => (
-                <li key={name} title={name}>
-                  <img src={logo} alt={name} />
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="lp-row">
-            <span>Works with</span>
-            <ul>
-              {AGENTS.map(([name, logo]) => (
-                <li key={name} title={name}>
-                  <img src={logo} alt={name} />
-                </li>
-              ))}
-            </ul>
-          </div>
+        <DeskLog />
+      </section>
+
+      <section className="dk-band" aria-labelledby="dk-flow">
+        <div className="dk-wrap">
+          <h2 id="dk-flow" className="dk-h2">
+            What happens when a customer writes
+          </h2>
+          <ol className="dk-flow">
+            <li>
+              <span className="dk-step">1</span>
+              <h3>It lands in one inbox</h3>
+              <p>Every channel your customers use, side by side, newest first.</p>
+              <ul className="dk-channel-grid" aria-label="Channels">
+                {CHANNELS.map(([name, logo]) => (
+                  <li key={name}>
+                    <img src={logo} alt="" />
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </li>
+            <li>
+              <span className="dk-step">2</span>
+              <h3>The AI answers from its job</h3>
+              <p>You tell it what to handle. It replies in the customer’s own thread, day or night.</p>
+              <div className="dk-job">
+                <span>Its job</span>
+                Book cleanings, quote prices and answer questions. Hand over billing and complaints.
+              </div>
+              <p className="dk-bubble dk-out">Sundays 10 to 4. Shall I book you in?</p>
+            </li>
+            <li>
+              <span className="dk-step">3</span>
+              <h3>What needs you waits for you</h3>
+              <p>It hands over with the reason, and the conversation waits under Needs you.</p>
+              <div className="dk-needs">
+                <Who name="Priya Shah" hue={330} logo="/logos/gmail.svg" />
+                <div>
+                  <b>Priya Shah</b>
+                  <span>A billing question: she was charged twice.</span>
+                </div>
+                <i aria-label="Waiting for you" />
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 
-      <figure className="lp-shot">
-        <div className="lp-shot-bar" aria-hidden>
-          <i />
-          <i />
-          <i />
-          <span>{SITE}</span>
+      <section className="dk-wrap dk-section" aria-labelledby="dk-inbox">
+        <div className="dk-split-head">
+          <h2 id="dk-inbox" className="dk-h2">
+            One inbox, every channel
+          </h2>
+          <p>
+            Needs you, Handled by AI, or everything at once. Open a conversation to see every word the AI said, and the
+            customer beside it.
+          </p>
         </div>
-        <InboxDrawing />
-      </figure>
+        <figure className="dk-window">
+          <div className="dk-window-bar" aria-hidden>
+            <i />
+            <i />
+            <i />
+            <span>{SITE}</span>
+          </div>
+          <InboxDrawing />
+        </figure>
+      </section>
 
-      <section className="lp-section" aria-labelledby="lp-ai">
-        <div className="lp-wrap">
-          <Head icon={<ChatsCircle weight="bold" />} label="The inbox" id="lp-ai" title="AI answers. You decide.">
-            Give the AI a job for each channel, like booking visits or answering questions. It answers everyone at once,
-            and you see every word.
-          </Head>
-          <div className="lp-tools">
-            <Tool
-              title="Answers in seconds"
-              text="Day or night, every customer gets an answer while they’re still there."
-            >
-              <div className="lp-bubbles">
-                <p className="lp-bubble lp-in">Do you have anything tomorrow morning?</p>
-                <p className="lp-bubble lp-out">
-                  <small>AI</small>
-                  Yes, 9am or 11am. Which works for you?
-                </p>
-                <p className="lp-bubble lp-in">9 please!</p>
-              </div>
-            </Tool>
-            <Tool
-              title="Hands you what needs a person"
-              text="A refund, a complaint, a tricky quote: it waits under Needs you, with why."
-            >
-              {CONVERSATIONS.slice(0, 2).map((conversation, index) => (
-                <Conversation key={conversation.name} {...conversation} on={index === 0} />
-              ))}
-            </Tool>
-            <Tool
-              title="Take over in one click"
-              text="Reply yourself, and the AI steps back. Hand it back when you’re done."
-            >
-              <div className="lp-banner">
-                <span>
+      <section className="dk-wrap dk-section" aria-labelledby="dk-control">
+        <div className="dk-split-head">
+          <h2 id="dk-control" className="dk-h2">
+            Every conversation stays yours
+          </h2>
+          <p>The AI does the routine. You step in whenever you want, and see every word it sent.</p>
+        </div>
+        <div className="dk-grid">
+          <article className="dk-tile dk-tile-tall">
+            <h3>Take over in one click</h3>
+            <p>Reply yourself and the AI steps back. Hand it back when you’re done.</p>
+            <div className="dk-art dk-art-thread">
+              <div className="dk-banner">
+                <div>
                   <b>Your team has this chat</b>
-                  <br />
-                  The AI stays out until you hand it back.
-                </span>
+                  <span>The AI stays out until you hand it back.</span>
+                </div>
+                <em>Hand back to AI</em>
               </div>
-              <p className="lp-bubble lp-out" style={{ marginTop: 12, marginLeft: "auto" }}>
-                <small>You</small>
-                Of course, I’ve refunded the visit. Sorry about that!
+              <div className="dk-thread dk-thread-fill">
+                <p className="dk-bubble dk-in">Hi, is today’s cleaning still at 1pm?</p>
+                <p className="dk-bubble dk-out">
+                  <small>AI</small>
+                  Yes, Maria arrives at 1pm. Anything else I can help with?
+                </p>
+                <p className="dk-bubble dk-in">Your cleaner broke a vase today.</p>
+                <p className="dk-bubble dk-mine">
+                  <small>You</small>
+                  I’m so sorry, Lena. We’ll replace it. Can you send a photo?
+                </p>
+              </div>
+              <div className="dk-compose">
+                Reply on Telegram
+                <i />
+              </div>
+            </div>
+          </article>
+          <article className="dk-tile">
+            <h3>Hide it until it matters</h3>
+            <p>It comes back on its own when they reply, or at the time you pick.</p>
+            <div className="dk-art">
+              <ul className="dk-menu" aria-label="Bring it back">
+                <li className="dk-menu-head">Bring it back</li>
+                <li>When they reply</li>
+                <li>
+                  In 1 hour <span>4:12 PM</span>
+                </li>
+                <li className="dk-on">
+                  Tomorrow <span>Fri 9:00 AM</span>
+                </li>
+                <li>
+                  Next week <span>Mon 9:00 AM</span>
+                </li>
+              </ul>
+            </div>
+          </article>
+          <article className="dk-tile">
+            <h3>Know who’s writing</h3>
+            <p>Their contact and your team’s notes sit beside every conversation.</p>
+            <div className="dk-art">
+              <div className="dk-contact">
+                <Who name="Dana Lee" hue={264} logo="/logos/whatsapp.svg" />
+                <div>
+                  <b>Dana Lee</b>
+                  <span>dana@example.com</span>
+                </div>
+              </div>
+              <p className="dk-chips">
+                <span style={{ "--chip": "#1e6b52" } as CSSProperties}>Customer</span>
+                <span style={{ "--chip": "#6a60dd" } as CSSProperties}>Every 2 weeks</span>
               </p>
-            </Tool>
-          </div>
+              <p className="dk-note">Side gate code 4412. Prefers afternoons.</p>
+            </div>
+          </article>
+          <article className="dk-tile dk-tile-wide">
+            <h3>See what reached them</h3>
+            <p>Every reply shows whether it went out, and why not when it didn’t.</p>
+            <div className="dk-art dk-statuses">
+              <p>
+                <span className="dk-bubble dk-mine">See you Saturday at 3!</span>
+                <em className="dk-sent">
+                  <Check size={12} weight="bold" aria-hidden /> Sent
+                </em>
+              </p>
+              <p>
+                <span className="dk-bubble dk-mine">The first visit is $89.</span>
+                <em>Sending…</em>
+              </p>
+              <p>
+                <span className="dk-bubble dk-mine">Thanks for booking with us!</span>
+                <em className="dk-failed">
+                  Not sent: WhatsApp takes a reply only within 24 hours of their last message
+                </em>
+              </p>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section className="lp-section" aria-labelledby="lp-agents">
-        <div className="lp-wrap">
-          <Head
-            icon={<Robot weight="bold" />}
-            label="AI agents"
-            id="lp-agents"
-            title="Or let your own agent work the inbox"
-          >
-            Add Replyclerk to your agent as an MCP server. It reads your conversations, replies to customers and keeps
-            their contacts, as you.
-          </Head>
-          <ul className="lp-agents">
+      <section className="dk-wrap dk-section dk-agents" aria-labelledby="dk-agents">
+        <div className="dk-agents-text">
+          <h2 id="dk-agents" className="dk-h2">
+            Your agents can work the desk too
+          </h2>
+          <p>
+            Add Deskclerk to Claude Code, Codex, Cursor or any MCP client. It reads your conversations, replies to
+            customers and keeps their contacts, as you.
+          </p>
+          <code className="dk-url">https://{SITE}/mcp</code>
+          <ul className="dk-agent-logos" aria-label="Works with">
             {AGENTS.map(([name, logo]) => (
-              <li key={name}>
-                <img src={logo} alt="" />
-                {name}
+              <li key={name} title={name}>
+                <img src={logo} alt={name} />
               </li>
             ))}
           </ul>
-          <div className="lp-agent">
-            <div className="lp-term" aria-label="Claude Code answering three customers through Replyclerk" role="img">
-              <div className="lp-term-bar">
-                <i />
-                <i />
-                <i />
-              </div>
-              <p className="lp-term-cmd">
-                <span>$</span> claude mcp add --transport http replyclerk https://{SITE}/mcp --header "Authorization:
-                Bearer ••••"
-              </p>
-              <p className="lp-term-ask">
-                <span>&gt;</span> Answer everyone waiting on me. Move Dana to 3pm Saturday, and tell new customers the
-                first visit is $89
-              </p>
-              {["Dana Lee", "Sam Ortiz", "+1 415 555 0142"].map((who) => (
-                <p key={who} className="lp-term-tool">
-                  <span>●</span> send_conversation_message <em>{who}</em>
-                </p>
-              ))}
-              <p className="lp-term-done">Replied to 3 customers. Nothing is waiting on you.</p>
-              <p className="lp-term-next">
-                <span>&gt;</span> <i />
-              </p>
-            </div>
-            <div className="lp-card lp-queue">
-              <div className="lp-queue-head">
-                <b>Sent</b>
-                <span>
-                  <img src="/logos/claudecode.svg" alt="" />
-                  By Claude Code
-                </span>
-              </div>
-              <ul>
-                {REPLIED.map((reply) => (
-                  <li key={reply.who}>
-                    <span className="lp-queue-when">{reply.who}</span>
-                    <p>{reply.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+        </div>
+        <div className="dk-card dk-at-work">
+          <p className="dk-at-work-head">Your agents at work</p>
+          <ul>
+            {AT_WORK.map(([agent, logo, did, when]) => (
+              <li key={agent}>
+                <img src={logo} alt="" />
+                <div>
+                  <b>{agent}</b>
+                  <span>{did}</span>
+                </div>
+                <time>{when}</time>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="lp-section" aria-labelledby="lp-open">
-        <div className="lp-wrap">
-          <div className="lp-src">
-            <div className="lp-src-text">
-              <span className="lp-label">
-                <Code weight="bold" />
-                Open source
-              </span>
-              <h2 id="lp-open">Open source, and yours to run</h2>
-              <p>
-                MIT licensed, with no database to run. Deploy your own copy on Cloudflare’s free plan in about two
-                minutes.
-              </p>
-              <div className="lp-src-actions">
-                <a href={DEPLOY} className="lp-btn lp-btn-dark">
-                  Deploy to Cloudflare
-                  <ArrowUpRight size={15} weight="bold" aria-hidden />
-                </a>
-                <a href={REPOSITORY} className="lp-btn lp-btn-soft">
-                  <GithubLogo size={17} weight="fill" aria-hidden />
-                  View on GitHub
-                </a>
-              </div>
-            </div>
-            <div className="lp-card lp-repo" role="img" aria-label="The replyclerk repository on GitHub">
-              <div className="lp-repo-head">
-                <GithubLogo size={18} weight="fill" aria-hidden />
-                <span>
-                  superclerkhq / <b>replyclerk</b>
-                </span>
-                <em>MIT</em>
-              </div>
-              <ul>
-                {REPO.map(([icon, name, what]) => (
-                  <li key={name}>
-                    {icon}
-                    <code>{name}</code>
-                    <span>{what}</span>
-                  </li>
-                ))}
-              </ul>
+      <section className="dk-band" aria-labelledby="dk-open">
+        <div className="dk-wrap dk-open">
+          <div>
+            <h2 id="dk-open" className="dk-h2">
+              Open source, and yours to run
+            </h2>
+            <div className="dk-actions">
+              <a href={DEPLOY} className="dk-btn dk-btn-ink">
+                Deploy to Cloudflare
+              </a>
+              <a href={REPOSITORY} className="dk-btn dk-btn-soft">
+                <GithubLogo size={17} weight="fill" aria-hidden />
+                View on GitHub
+              </a>
             </div>
           </div>
-          <ul className="lp-trust">
-            {TRUST.map(([icon, title, text]) => (
+          <ul className="dk-facts">
+            {FACTS.map(([title, text]) => (
               <li key={title}>
-                <span className="lp-trust-icon">{icon}</span>
                 <b>{title}</b>
                 <p>{text}</p>
               </li>
@@ -379,9 +416,11 @@ export function Landing({ problem }: { problem?: string }) {
         </div>
       </section>
 
-      <section className="lp-section" aria-labelledby="lp-faq">
-        <div className="lp-wrap lp-faq">
-          <h2 id="lp-faq">Questions?</h2>
+      <section className="dk-wrap dk-section dk-faq" aria-labelledby="dk-faq">
+        <h2 id="dk-faq" className="dk-h2">
+          Questions
+        </h2>
+        <div>
           {FAQ.map(([question, answer], i) => (
             <details key={question} open={i === 0}>
               <summary>
@@ -394,21 +433,23 @@ export function Landing({ problem }: { problem?: string }) {
         </div>
       </section>
 
-      <section className="lp-close" aria-labelledby="lp-close">
-        <h2 id="lp-close">Let the AI answer first</h2>
-        <p>Free and open source. New to Superclerk? You’ll make an account on the way.</p>
-        <SignIn className="lp-btn lp-btn-dark">
-          Get started free
-          <ArrowRight size={16} weight="bold" aria-hidden />
-        </SignIn>
+      <section className="dk-wrap dk-close" aria-labelledby="dk-close">
+        <DeskclerkMark className="dk-close-mark" />
+        <div>
+          <h2 id="dk-close" className="dk-h2">
+            Open your front desk
+          </h2>
+          <p>Free and open source. New to Superclerk? You’ll make an account on the way.</p>
+        </div>
+        <SignIn className="dk-btn dk-btn-ink">Get started free</SignIn>
       </section>
 
-      <footer className="lp-wrap lp-foot">
-        <span className="wordmark lp-logo">
-          <ReplyclerkMark className="lp-mark" />
-          Replyclerk
+      <footer className="dk-wrap dk-foot">
+        <span className="dk-logo">
+          <DeskclerkMark className="dk-mark" />
+          Deskclerk
         </span>
-        <span className="lp-foot-links">
+        <span className="dk-foot-links">
           <span>MIT licensed</span>
           <a href="https://docs.superclerk.com/conversations">Superclerk API</a>
           <a href={REPOSITORY}>GitHub</a>
@@ -418,106 +459,137 @@ export function Landing({ problem }: { problem?: string }) {
   )
 }
 
-/** The inbox as the app draws it: the conversations, the one open, and who it's with. */
-function InboxDrawing() {
+/**
+ * The desk as messages reach it: each customer, and whether the AI answered or handed it over. A new one arrives every
+ * few seconds, the page's one moving part; with reduced motion the desk holds still.
+ */
+function DeskLog() {
+  const [arrived, setArrived] = useState(VISIBLE)
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const timer = window.setInterval(() => setArrived((count) => count + 1), 3600)
+    return () => window.clearInterval(timer)
+  }, [])
+  // Newest first; each arrival is its own key, so only the new one plays its entrance.
+  const shown = Array.from({ length: VISIBLE }, (_, index) => arrived - 1 - index)
   return (
     <div
-      className="lp-inbox"
+      className="dk-desk"
       role="img"
-      aria-label="Replyclerk’s inbox: four conversations, one open beside its customer"
+      aria-label="Messages reaching the desk: the AI answers most within seconds, and hands a billing question and a damage report to you"
     >
-      <div className="lp-inbox-list">
-        <p className="lp-inbox-title">All channels</p>
-        <p className="lp-inbox-tabs">
-          <span className="lp-on">Needs you 2</span>
-          <span>Handled by AI 9</span>
-          <span>All</span>
-        </p>
-        {CONVERSATIONS.map((conversation, index) => (
-          <Conversation key={conversation.name} {...conversation} on={index === 0} />
-        ))}
+      <div className="dk-desk-head" aria-hidden>
+        <b>Brightside Cleaning</b>
+        <span>
+          <i /> Open now
+        </span>
       </div>
-      <div className="lp-inbox-thread">
-        <div className="lp-inbox-head">
-          <Who name="Dana Lee" hue={264} logo="/logos/whatsapp.svg" />
-          <div>
-            <b>Dana Lee</b>
-            <small>WhatsApp · Brightside Cleaning</small>
-          </div>
-          <span className="lp-take">✓ Resolve</span>
-        </div>
-        <div className="lp-banner">
-          <span>
-            <b>AI handed this to your team</b> · She wants to change a booked visit.
-          </span>
-          <em>Hand back to AI</em>
-        </div>
-        <div className="lp-bubbles">
-          <p className="lp-bubble lp-in">Hi! Is my cleaning still on for Saturday?</p>
-          <p className="lp-bubble lp-out">
-            <small>AI</small>
-            Yes, Saturday at 10am at 42 Elm St. Anything else I can help with?
-          </p>
-          <p className="lp-bubble lp-in">Can I move Saturday’s cleaning to 3pm?</p>
-        </div>
-        <div className="lp-reply">
-          Reply on WhatsApp
-          <i />
-        </div>
-      </div>
-      <div className="lp-inbox-side">
-        <div className="lp-side-card">
-          <b>Dana Lee</b>
-          <p>dana@example.com</p>
-          <span className="lp-chip" style={{ color: "#15803d" }}>
-            Customer
-          </span>
-          <span className="lp-chip" style={{ color: "#6a60dd" }}>
-            Every 2 weeks
-          </span>
-        </div>
-        <div className="lp-side-card">
-          <b>Notes</b>
-          <p>Side gate code 4412. Prefers afternoons.</p>
-        </div>
-      </div>
+      <ol aria-hidden>
+        {shown.map((sequence, index) => {
+          const ticket = DESK[sequence % DESK.length]!
+          return (
+            <li key={sequence} className={index === 0 && arrived > VISIBLE ? "dk-ticket dk-new" : "dk-ticket"}>
+              <div className="dk-ticket-who">
+                <img src={ticket.logo} alt="" />
+                <b>{ticket.who}</b>
+                <span>{ticket.channel}</span>
+              </div>
+              <p className="dk-said">{ticket.said}</p>
+              {"answered" in ticket ? (
+                <p className="dk-outcome dk-answered">
+                  <span>AI answered in {ticket.seconds}s</span>
+                  {ticket.answered}
+                </p>
+              ) : (
+                <p className="dk-outcome dk-handed">
+                  <span>Handed to you</span>
+                  {ticket.handed}
+                </p>
+              )}
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }
 
-function Conversation({
-  name,
-  logo,
-  hue,
-  when,
-  text,
-  note,
-  waiting = false,
-  on,
-}: {
-  name: string
-  logo: string
-  hue: number
-  when: string
-  text: string
-  note: string
-  waiting?: boolean
-  on: boolean
-}) {
+/** The inbox as the app draws it: the conversations, the one open, and who it's with. */
+function InboxDrawing() {
   return (
-    <div className={on ? "lp-convo lp-on" : "lp-convo"}>
-      <Who name={name} hue={hue} logo={logo} />
-      <div>
-        <b>
-          {name}
-          <em>{when}</em>
-        </b>
-        <p>
-          {note ? <i>{note} · </i> : null}
-          {text}
+    <div
+      className="dk-inbox"
+      role="img"
+      aria-label="Deskclerk’s inbox: two conversations need you, one is open beside its customer"
+    >
+      <div className="dk-inbox-list">
+        <p className="dk-inbox-title">All channels</p>
+        <p className="dk-tabs">
+          <span className="dk-on">Needs you 2</span>
+          <span>Handled by AI 9</span>
+          <span>All</span>
         </p>
+        {CONVERSATIONS.map((conversation, index) => (
+          <div key={conversation.name} className={index === 1 ? "dk-convo dk-on" : "dk-convo"}>
+            <Who name={conversation.name} hue={conversation.hue} logo={conversation.logo} />
+            <div>
+              <b>
+                {conversation.name}
+                <em>{conversation.when}</em>
+              </b>
+              <p>
+                {conversation.waiting ? <i>Handed off: </i> : null}
+                {conversation.text}
+              </p>
+            </div>
+            {conversation.waiting ? <span className="dk-dot" /> : null}
+          </div>
+        ))}
       </div>
-      {waiting ? <span className="lp-dot" /> : null}
+      <div className="dk-inbox-thread">
+        <div className="dk-inbox-head">
+          <Who name="Lena Koch" hue={45} logo="/logos/telegram.svg" />
+          <div>
+            <b>Lena Koch</b>
+            <small>Telegram, Brightside Cleaning</small>
+          </div>
+          <span className="dk-resolve">
+            <Check size={12} weight="bold" aria-hidden /> Resolve
+          </span>
+        </div>
+        <div className="dk-banner">
+          <div>
+            <b>AI handed this to your team</b>
+            <span>Damage report. She’s upset.</span>
+          </div>
+          <em>Hand back to AI</em>
+        </div>
+        <div className="dk-thread dk-thread-fill">
+          <p className="dk-bubble dk-in">Hi, is today’s cleaning still at 1pm?</p>
+          <p className="dk-bubble dk-out">
+            <small>AI</small>
+            Yes, Maria arrives at 1pm. Anything else I can help with?
+          </p>
+          <p className="dk-bubble dk-in">Your cleaner broke a vase today.</p>
+        </div>
+        <div className="dk-compose">
+          Reply on Telegram
+          <i />
+        </div>
+      </div>
+      <div className="dk-inbox-side">
+        <div className="dk-side-card">
+          <b>Lena Koch</b>
+          <p>lena@example.com</p>
+          <p className="dk-chips">
+            <span style={{ "--chip": "#1e6b52" } as CSSProperties}>Customer</span>
+          </p>
+        </div>
+        <div className="dk-side-card">
+          <b>Notes</b>
+          <p>Weekly, Thursdays. Has a cat; keep the study door shut.</p>
+        </div>
+      </div>
     </div>
   )
 }
@@ -530,7 +602,7 @@ function Who({ name, hue, logo }: { name: string; hue: number; logo: string }) {
   }
   const letters = name.replace(/[^\p{L}\s]/gu, "").trim()
   return (
-    <span className="lp-who" style={style}>
+    <span className="dk-who" style={style}>
       {letters
         ? letters
             .split(/\s+/)
@@ -550,40 +622,5 @@ function SignIn({ className, children }: { className: string; children: ReactNod
         {children}
       </button>
     </form>
-  )
-}
-
-function Head({
-  icon,
-  label,
-  id,
-  title,
-  children,
-}: {
-  icon: ReactNode
-  label: string
-  id: string
-  title: string
-  children: ReactNode
-}) {
-  return (
-    <div className="lp-head">
-      <span className="lp-label">
-        {icon}
-        {label}
-      </span>
-      <h2 id={id}>{title}</h2>
-      <p>{children}</p>
-    </div>
-  )
-}
-
-function Tool({ title, text, children }: { title: string; text: string; children: ReactNode }) {
-  return (
-    <article className="lp-tool">
-      <h3>{title}</h3>
-      <p>{text}</p>
-      <div className="lp-tool-art">{children}</div>
-    </article>
   )
 }
