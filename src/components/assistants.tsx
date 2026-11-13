@@ -8,7 +8,7 @@ import { Group, GroupRow } from "@/components/common/group"
 import { PageBody, PageHeader } from "@/components/common/page"
 import { errorMessage } from "@/lib/errors"
 
-const NAME = "deskclerk"
+const NAME = "inboxclerk"
 const MCP_URL = `${window.location.origin}/mcp`
 
 type ListedTool = { name: string; title: string; annotations: { readOnlyHint: boolean } }
@@ -78,7 +78,7 @@ function Setup({ token, tools }: Assistants) {
         <GroupRow label="Codex" leading={<ClientLogo src="/logos/codex.svg" />}>
           <Command
             label="Copy the Codex command"
-            value={`codex mcp add ${NAME} --url ${MCP_URL} --bearer-token-env-var DESKCLERK_TOKEN && export DESKCLERK_TOKEN=${token}`}
+            value={`codex mcp add ${NAME} --url ${MCP_URL} --bearer-token-env-var INBOXCLERK_TOKEN && export INBOXCLERK_TOKEN=${token}`}
           />
         </GroupRow>
         <GroupRow

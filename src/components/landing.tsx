@@ -1,12 +1,12 @@
 import { Check, GithubLogo, Plus } from "@phosphor-icons/react"
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 
-import { DeskclerkMark } from "@/components/common/deskclerk-mark"
+import { InboxclerkMark } from "@/components/common/inboxclerk-mark"
 import "./landing.css"
 
-const REPOSITORY = "https://github.com/superclerkhq/deskclerk"
+const REPOSITORY = "https://github.com/superclerkhq/inboxclerk"
 const DEPLOY = `https://deploy.workers.cloudflare.com/?url=${REPOSITORY}`
-const SITE = "deskclerk.io"
+const SITE = "inboxclerk.io"
 
 const CHANNELS: [name: string, logo: string][] = [
   ["WhatsApp", "/logos/whatsapp.svg"],
@@ -27,12 +27,12 @@ const AGENTS: [name: string, logo: string][] = [
   ["Any MCP client", "/logos/mcp.svg"],
 ]
 
-// One cleaning business throughout, so every drawing tells the same afternoon at the same desk.
+// One cleaning business throughout, so every drawing tells the same afternoon in the same inbox.
 type Ticket = { channel: string; logo: string; who: string; said: string } & (
   | { answered: string; seconds: number }
   | { handed: string }
 )
-const DESK: Ticket[] = [
+const ARRIVALS: Ticket[] = [
   {
     channel: "WhatsApp",
     logo: "/logos/whatsapp.svg",
@@ -122,8 +122,8 @@ const FACTS: [title: string, text: string][] = [
 ]
 const FAQ: [question: string, answer: ReactNode][] = [
   [
-    "Is Deskclerk free?",
-    "Yes. Deskclerk is free and open source under the MIT license. Use it here, or run your own copy on Cloudflare’s free plan. The AI’s replies run on your Superclerk workspace.",
+    "Is Inboxclerk free?",
+    "Yes. Inboxclerk is free and open source under the MIT license. Use it here, or run your own copy on Cloudflare’s free plan. The AI’s replies run on your Superclerk workspace.",
   ],
   [
     "Which channels does it answer?",
@@ -135,70 +135,70 @@ const FAQ: [question: string, answer: ReactNode][] = [
   ],
   [
     "Can my AI agent use it?",
-    "Yes. Open AI assistants in Deskclerk for a ready command for Claude Code and Codex, or a server URL and header for Cursor and any other MCP client. Your agent reads conversations, replies and keeps contacts, as you.",
+    "Yes. Open AI assistants in Inboxclerk for a ready command for Claude Code and Codex, or a server URL and header for Cursor and any other MCP client. Your agent reads conversations, replies and keeps contacts, as you.",
   ],
   [
-    "What can Deskclerk see?",
+    "What can Inboxclerk see?",
     "Your inbox and your contacts, nothing else in your Superclerk workspace. Signing out ends its access, and disconnects any agent you set up from that browser.",
   ],
 ]
 
-/** What a visitor sees until this browser signs in to Superclerk: what Deskclerk is, and the way in. */
+/** What a visitor sees until this browser signs in to Superclerk: what Inboxclerk is, and the way in. */
 export function Landing({ problem }: { problem?: string }) {
   return (
-    <main className="dk app-viewport">
-      <header className="dk-nav">
-        <div className="dk-wrap dk-nav-row">
-          <a href="/" className="dk-logo">
-            <DeskclerkMark className="dk-mark" />
-            Deskclerk
+    <main className="ib app-viewport">
+      <header className="ib-nav">
+        <div className="ib-wrap ib-nav-row">
+          <a href="/" className="ib-logo">
+            <InboxclerkMark className="ib-mark" />
+            Inboxclerk
           </a>
-          <nav className="dk-nav-links">
-            <a href={REPOSITORY} className="dk-nav-link">
+          <nav className="ib-nav-links">
+            <a href={REPOSITORY} className="ib-nav-link">
               <GithubLogo size={17} weight="fill" aria-hidden />
               <span>GitHub</span>
             </a>
-            <SignIn className="dk-nav-link dk-hide-narrow">Sign in</SignIn>
-            <SignIn className="dk-btn dk-btn-ink dk-btn-sm">Get started free</SignIn>
+            <SignIn className="ib-nav-link ib-hide-narrow">Sign in</SignIn>
+            <SignIn className="ib-btn ib-btn-ink ib-btn-sm">Get started free</SignIn>
           </nav>
         </div>
       </header>
 
-      <section className="dk-wrap dk-hero" aria-labelledby="dk-title">
-        <div className="dk-hero-text">
-          <h1 id="dk-title">Your front desk, open for every message.</h1>
-          <p className="dk-lede">
-            Deskclerk answers your customers on WhatsApp, Instagram, Messenger, email and text within seconds, and hands
-            you the ones that need a person.
+      <section className="ib-wrap ib-hero" aria-labelledby="ib-title">
+        <div className="ib-hero-text">
+          <h1 id="ib-title">Your AI receptionist for every text, DM and email.</h1>
+          <p className="ib-lede">
+            Inboxclerk puts WhatsApp, Instagram, Messenger, email and texts in one inbox. It answers your customers
+            within seconds, and hands you the ones that need a person.
           </p>
           {problem && (
-            <p role="alert" className="dk-problem">
+            <p role="alert" className="ib-problem">
               {problem}
             </p>
           )}
-          <div className="dk-actions">
-            <SignIn className="dk-btn dk-btn-ink">Get started free</SignIn>
-            <a href={REPOSITORY} className="dk-btn dk-btn-soft">
+          <div className="ib-actions">
+            <SignIn className="ib-btn ib-btn-ink">Get started free</SignIn>
+            <a href={REPOSITORY} className="ib-btn ib-btn-soft">
               <GithubLogo size={17} weight="fill" aria-hidden />
               View the code
             </a>
           </div>
-          <p className="dk-fine">Free and open source. Runs on your Superclerk workspace.</p>
+          <p className="ib-fine">Free and open source. Runs on your Superclerk workspace.</p>
         </div>
-        <DeskLog />
+        <MessageLog />
       </section>
 
-      <section className="dk-band" aria-labelledby="dk-flow">
-        <div className="dk-wrap">
-          <h2 id="dk-flow" className="dk-h2">
+      <section className="ib-band" aria-labelledby="ib-flow">
+        <div className="ib-wrap">
+          <h2 id="ib-flow" className="ib-h2">
             What happens when a customer writes
           </h2>
-          <ol className="dk-flow">
+          <ol className="ib-flow">
             <li>
-              <span className="dk-step">1</span>
+              <span className="ib-step">1</span>
               <h3>It lands in one inbox</h3>
               <p>Every channel your customers use, side by side, newest first.</p>
-              <ul className="dk-channel-grid" aria-label="Channels">
+              <ul className="ib-channel-grid" aria-label="Channels">
                 {CHANNELS.map(([name, logo]) => (
                   <li key={name}>
                     <img src={logo} alt="" />
@@ -208,20 +208,20 @@ export function Landing({ problem }: { problem?: string }) {
               </ul>
             </li>
             <li>
-              <span className="dk-step">2</span>
+              <span className="ib-step">2</span>
               <h3>The AI answers from its job</h3>
               <p>You tell it what to handle. It replies in the customer’s own thread, day or night.</p>
-              <div className="dk-job">
+              <div className="ib-job">
                 <span>Its job</span>
                 Book cleanings, quote prices and answer questions. Hand over billing and complaints.
               </div>
-              <p className="dk-bubble dk-out">Sundays 10 to 4. Shall I book you in?</p>
+              <p className="ib-bubble ib-out">Sundays 10 to 4. Shall I book you in?</p>
             </li>
             <li>
-              <span className="dk-step">3</span>
+              <span className="ib-step">3</span>
               <h3>What needs you waits for you</h3>
               <p>It hands over with the reason, and the conversation waits under Needs you.</p>
-              <div className="dk-needs">
+              <div className="ib-needs">
                 <Who name="Priya Shah" hue={330} logo="/logos/gmail.svg" />
                 <div>
                   <b>Priya Shah</b>
@@ -234,9 +234,9 @@ export function Landing({ problem }: { problem?: string }) {
         </div>
       </section>
 
-      <section className="dk-wrap dk-section" aria-labelledby="dk-inbox">
-        <div className="dk-split-head">
-          <h2 id="dk-inbox" className="dk-h2">
+      <section className="ib-wrap ib-section" aria-labelledby="ib-inbox">
+        <div className="ib-split-head">
+          <h2 id="ib-inbox" className="ib-h2">
             One inbox, every channel
           </h2>
           <p>
@@ -244,8 +244,8 @@ export function Landing({ problem }: { problem?: string }) {
             customer beside it.
           </p>
         </div>
-        <figure className="dk-window">
-          <div className="dk-window-bar" aria-hidden>
+        <figure className="ib-window">
+          <div className="ib-window-bar" aria-hidden>
             <i />
             <i />
             <i />
@@ -255,54 +255,54 @@ export function Landing({ problem }: { problem?: string }) {
         </figure>
       </section>
 
-      <section className="dk-wrap dk-section" aria-labelledby="dk-control">
-        <div className="dk-split-head">
-          <h2 id="dk-control" className="dk-h2">
+      <section className="ib-wrap ib-section" aria-labelledby="ib-control">
+        <div className="ib-split-head">
+          <h2 id="ib-control" className="ib-h2">
             Every conversation stays yours
           </h2>
           <p>The AI does the routine. You step in whenever you want, and see every word it sent.</p>
         </div>
-        <div className="dk-grid">
-          <article className="dk-tile dk-tile-tall">
+        <div className="ib-grid">
+          <article className="ib-tile ib-tile-tall">
             <h3>Take over in one click</h3>
             <p>Reply yourself and the AI steps back. Hand it back when you’re done.</p>
-            <div className="dk-art dk-art-thread">
-              <div className="dk-banner">
+            <div className="ib-art ib-art-thread">
+              <div className="ib-banner">
                 <div>
                   <b>Your team has this chat</b>
                   <span>The AI stays out until you hand it back.</span>
                 </div>
                 <em>Hand back to AI</em>
               </div>
-              <div className="dk-thread dk-thread-fill">
-                <p className="dk-bubble dk-in">Hi, is today’s cleaning still at 1pm?</p>
-                <p className="dk-bubble dk-out">
+              <div className="ib-thread ib-thread-fill">
+                <p className="ib-bubble ib-in">Hi, is today’s cleaning still at 1pm?</p>
+                <p className="ib-bubble ib-out">
                   <small>AI</small>
                   Yes, Maria arrives at 1pm. Anything else I can help with?
                 </p>
-                <p className="dk-bubble dk-in">Your cleaner broke a vase today.</p>
-                <p className="dk-bubble dk-mine">
+                <p className="ib-bubble ib-in">Your cleaner broke a vase today.</p>
+                <p className="ib-bubble ib-mine">
                   <small>You</small>
                   I’m so sorry, Lena. We’ll replace it. Can you send a photo?
                 </p>
               </div>
-              <div className="dk-compose">
+              <div className="ib-compose">
                 Reply on Telegram
                 <i />
               </div>
             </div>
           </article>
-          <article className="dk-tile">
+          <article className="ib-tile">
             <h3>Hide it until it matters</h3>
             <p>It comes back on its own when they reply, or at the time you pick.</p>
-            <div className="dk-art">
-              <ul className="dk-menu" aria-label="Bring it back">
-                <li className="dk-menu-head">Bring it back</li>
+            <div className="ib-art">
+              <ul className="ib-menu" aria-label="Bring it back">
+                <li className="ib-menu-head">Bring it back</li>
                 <li>When they reply</li>
                 <li>
                   In 1 hour <span>4:12 PM</span>
                 </li>
-                <li className="dk-on">
+                <li className="ib-on">
                   Tomorrow <span>Fri 9:00 AM</span>
                 </li>
                 <li>
@@ -311,41 +311,41 @@ export function Landing({ problem }: { problem?: string }) {
               </ul>
             </div>
           </article>
-          <article className="dk-tile">
+          <article className="ib-tile">
             <h3>Know who’s writing</h3>
             <p>Their contact and your team’s notes sit beside every conversation.</p>
-            <div className="dk-art">
-              <div className="dk-contact">
+            <div className="ib-art">
+              <div className="ib-contact">
                 <Who name="Dana Lee" hue={264} logo="/logos/whatsapp.svg" />
                 <div>
                   <b>Dana Lee</b>
                   <span>dana@example.com</span>
                 </div>
               </div>
-              <p className="dk-chips">
+              <p className="ib-chips">
                 <span style={{ "--chip": "#1e6b52" } as CSSProperties}>Customer</span>
                 <span style={{ "--chip": "#6a60dd" } as CSSProperties}>Every 2 weeks</span>
               </p>
-              <p className="dk-note">Side gate code 4412. Prefers afternoons.</p>
+              <p className="ib-note">Side gate code 4412. Prefers afternoons.</p>
             </div>
           </article>
-          <article className="dk-tile dk-tile-wide">
+          <article className="ib-tile ib-tile-wide">
             <h3>See what reached them</h3>
             <p>Every reply shows whether it went out, and why not when it didn’t.</p>
-            <div className="dk-art dk-statuses">
+            <div className="ib-art ib-statuses">
               <p>
-                <span className="dk-bubble dk-mine">See you Saturday at 3!</span>
-                <em className="dk-sent">
+                <span className="ib-bubble ib-mine">See you Saturday at 3!</span>
+                <em className="ib-sent">
                   <Check size={12} weight="bold" aria-hidden /> Sent
                 </em>
               </p>
               <p>
-                <span className="dk-bubble dk-mine">The first visit is $89.</span>
+                <span className="ib-bubble ib-mine">The first visit is $89.</span>
                 <em>Sending…</em>
               </p>
               <p>
-                <span className="dk-bubble dk-mine">Thanks for booking with us!</span>
-                <em className="dk-failed">
+                <span className="ib-bubble ib-mine">Thanks for booking with us!</span>
+                <em className="ib-failed">
                   Not sent: WhatsApp takes a reply only within 24 hours of their last message
                 </em>
               </p>
@@ -354,17 +354,17 @@ export function Landing({ problem }: { problem?: string }) {
         </div>
       </section>
 
-      <section className="dk-wrap dk-section dk-agents" aria-labelledby="dk-agents">
-        <div className="dk-agents-text">
-          <h2 id="dk-agents" className="dk-h2">
-            Your agents can work the desk too
+      <section className="ib-wrap ib-section ib-agents" aria-labelledby="ib-agents">
+        <div className="ib-agents-text">
+          <h2 id="ib-agents" className="ib-h2">
+            Your agents can work the inbox too
           </h2>
           <p>
-            Add Deskclerk to Claude Code, Codex, Cursor or any MCP client. It reads your conversations, replies to
+            Add Inboxclerk to Claude Code, Codex, Cursor or any MCP client. It reads your conversations, replies to
             customers and keeps their contacts, as you.
           </p>
-          <code className="dk-url">https://{SITE}/mcp</code>
-          <ul className="dk-agent-logos" aria-label="Works with">
+          <code className="ib-url">https://{SITE}/mcp</code>
+          <ul className="ib-agent-logos" aria-label="Works with">
             {AGENTS.map(([name, logo]) => (
               <li key={name} title={name}>
                 <img src={logo} alt={name} />
@@ -372,8 +372,8 @@ export function Landing({ problem }: { problem?: string }) {
             ))}
           </ul>
         </div>
-        <div className="dk-card dk-at-work">
-          <p className="dk-at-work-head">Your agents at work</p>
+        <div className="ib-card ib-at-work">
+          <p className="ib-at-work-head">Your agents at work</p>
           <ul>
             {AT_WORK.map(([agent, logo, did, when]) => (
               <li key={agent}>
@@ -389,23 +389,23 @@ export function Landing({ problem }: { problem?: string }) {
         </div>
       </section>
 
-      <section className="dk-band" aria-labelledby="dk-open">
-        <div className="dk-wrap dk-open">
+      <section className="ib-band" aria-labelledby="ib-open">
+        <div className="ib-wrap ib-open">
           <div>
-            <h2 id="dk-open" className="dk-h2">
+            <h2 id="ib-open" className="ib-h2">
               Open source, and yours to run
             </h2>
-            <div className="dk-actions">
-              <a href={DEPLOY} className="dk-btn dk-btn-ink">
+            <div className="ib-actions">
+              <a href={DEPLOY} className="ib-btn ib-btn-ink">
                 Deploy to Cloudflare
               </a>
-              <a href={REPOSITORY} className="dk-btn dk-btn-soft">
+              <a href={REPOSITORY} className="ib-btn ib-btn-soft">
                 <GithubLogo size={17} weight="fill" aria-hidden />
                 View on GitHub
               </a>
             </div>
           </div>
-          <ul className="dk-facts">
+          <ul className="ib-facts">
             {FACTS.map(([title, text]) => (
               <li key={title}>
                 <b>{title}</b>
@@ -416,8 +416,8 @@ export function Landing({ problem }: { problem?: string }) {
         </div>
       </section>
 
-      <section className="dk-wrap dk-section dk-faq" aria-labelledby="dk-faq">
-        <h2 id="dk-faq" className="dk-h2">
+      <section className="ib-wrap ib-section ib-faq" aria-labelledby="ib-faq">
+        <h2 id="ib-faq" className="ib-h2">
           Questions
         </h2>
         <div>
@@ -433,23 +433,23 @@ export function Landing({ problem }: { problem?: string }) {
         </div>
       </section>
 
-      <section className="dk-wrap dk-close" aria-labelledby="dk-close">
-        <DeskclerkMark className="dk-close-mark" />
+      <section className="ib-wrap ib-close" aria-labelledby="ib-close">
+        <InboxclerkMark className="ib-close-mark" />
         <div>
-          <h2 id="dk-close" className="dk-h2">
-            Open your front desk
+          <h2 id="ib-close" className="ib-h2">
+            Let the AI answer first
           </h2>
           <p>Free and open source. New to Superclerk? You’ll make an account on the way.</p>
         </div>
-        <SignIn className="dk-btn dk-btn-ink">Get started free</SignIn>
+        <SignIn className="ib-btn ib-btn-ink">Get started free</SignIn>
       </section>
 
-      <footer className="dk-wrap dk-foot">
-        <span className="dk-logo">
-          <DeskclerkMark className="dk-mark" />
-          Deskclerk
+      <footer className="ib-wrap ib-foot">
+        <span className="ib-logo">
+          <InboxclerkMark className="ib-mark" />
+          Inboxclerk
         </span>
-        <span className="dk-foot-links">
+        <span className="ib-foot-links">
           <span>MIT licensed</span>
           <a href="https://docs.superclerk.com/conversations">Superclerk API</a>
           <a href={REPOSITORY}>GitHub</a>
@@ -460,10 +460,10 @@ export function Landing({ problem }: { problem?: string }) {
 }
 
 /**
- * The desk as messages reach it: each customer, and whether the AI answered or handed it over. A new one arrives every
- * few seconds, the page's one moving part; with reduced motion the desk holds still.
+ * Messages as they reach the business: each customer, and whether the AI answered or handed it over. A new one arrives every
+ * few seconds, the page's one moving part; with reduced motion it holds still.
  */
-function DeskLog() {
+function MessageLog() {
   const [arrived, setArrived] = useState(VISIBLE)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
@@ -474,11 +474,11 @@ function DeskLog() {
   const shown = Array.from({ length: VISIBLE }, (_, index) => arrived - 1 - index)
   return (
     <div
-      className="dk-desk"
+      className="ib-log"
       role="img"
-      aria-label="Messages reaching the desk: the AI answers most within seconds, and hands a billing question and a damage report to you"
+      aria-label="Messages reaching the inbox: the AI answers most within seconds, and hands a billing question and a damage report to you"
     >
-      <div className="dk-desk-head" aria-hidden>
+      <div className="ib-log-head" aria-hidden>
         <b>Brightside Cleaning</b>
         <span>
           <i /> Open now
@@ -486,22 +486,22 @@ function DeskLog() {
       </div>
       <ol aria-hidden>
         {shown.map((sequence, index) => {
-          const ticket = DESK[sequence % DESK.length]!
+          const ticket = ARRIVALS[sequence % ARRIVALS.length]!
           return (
-            <li key={sequence} className={index === 0 && arrived > VISIBLE ? "dk-ticket dk-new" : "dk-ticket"}>
-              <div className="dk-ticket-who">
+            <li key={sequence} className={index === 0 && arrived > VISIBLE ? "ib-ticket ib-new" : "ib-ticket"}>
+              <div className="ib-ticket-who">
                 <img src={ticket.logo} alt="" />
                 <b>{ticket.who}</b>
                 <span>{ticket.channel}</span>
               </div>
-              <p className="dk-said">{ticket.said}</p>
+              <p className="ib-said">{ticket.said}</p>
               {"answered" in ticket ? (
-                <p className="dk-outcome dk-answered">
+                <p className="ib-outcome ib-answered">
                   <span>AI answered in {ticket.seconds}s</span>
                   {ticket.answered}
                 </p>
               ) : (
-                <p className="dk-outcome dk-handed">
+                <p className="ib-outcome ib-handed">
                   <span>Handed to you</span>
                   {ticket.handed}
                 </p>
@@ -518,19 +518,19 @@ function DeskLog() {
 function InboxDrawing() {
   return (
     <div
-      className="dk-inbox"
+      className="ib-inbox"
       role="img"
-      aria-label="Deskclerk’s inbox: two conversations need you, one is open beside its customer"
+      aria-label="Inboxclerk’s inbox: two conversations need you, one is open beside its customer"
     >
-      <div className="dk-inbox-list">
-        <p className="dk-inbox-title">All channels</p>
-        <p className="dk-tabs">
-          <span className="dk-on">Needs you 2</span>
+      <div className="ib-inbox-list">
+        <p className="ib-inbox-title">All channels</p>
+        <p className="ib-tabs">
+          <span className="ib-on">Needs you 2</span>
           <span>Handled by AI 9</span>
           <span>All</span>
         </p>
         {CONVERSATIONS.map((conversation, index) => (
-          <div key={conversation.name} className={index === 1 ? "dk-convo dk-on" : "dk-convo"}>
+          <div key={conversation.name} className={index === 1 ? "ib-convo ib-on" : "ib-convo"}>
             <Who name={conversation.name} hue={conversation.hue} logo={conversation.logo} />
             <div>
               <b>
@@ -542,50 +542,50 @@ function InboxDrawing() {
                 {conversation.text}
               </p>
             </div>
-            {conversation.waiting ? <span className="dk-dot" /> : null}
+            {conversation.waiting ? <span className="ib-dot" /> : null}
           </div>
         ))}
       </div>
-      <div className="dk-inbox-thread">
-        <div className="dk-inbox-head">
+      <div className="ib-inbox-thread">
+        <div className="ib-inbox-head">
           <Who name="Lena Koch" hue={45} logo="/logos/telegram.svg" />
           <div>
             <b>Lena Koch</b>
             <small>Telegram, Brightside Cleaning</small>
           </div>
-          <span className="dk-resolve">
+          <span className="ib-resolve">
             <Check size={12} weight="bold" aria-hidden /> Resolve
           </span>
         </div>
-        <div className="dk-banner">
+        <div className="ib-banner">
           <div>
             <b>AI handed this to your team</b>
             <span>Damage report. She’s upset.</span>
           </div>
           <em>Hand back to AI</em>
         </div>
-        <div className="dk-thread dk-thread-fill">
-          <p className="dk-bubble dk-in">Hi, is today’s cleaning still at 1pm?</p>
-          <p className="dk-bubble dk-out">
+        <div className="ib-thread ib-thread-fill">
+          <p className="ib-bubble ib-in">Hi, is today’s cleaning still at 1pm?</p>
+          <p className="ib-bubble ib-out">
             <small>AI</small>
             Yes, Maria arrives at 1pm. Anything else I can help with?
           </p>
-          <p className="dk-bubble dk-in">Your cleaner broke a vase today.</p>
+          <p className="ib-bubble ib-in">Your cleaner broke a vase today.</p>
         </div>
-        <div className="dk-compose">
+        <div className="ib-compose">
           Reply on Telegram
           <i />
         </div>
       </div>
-      <div className="dk-inbox-side">
-        <div className="dk-side-card">
+      <div className="ib-inbox-side">
+        <div className="ib-side-card">
           <b>Lena Koch</b>
           <p>lena@example.com</p>
-          <p className="dk-chips">
+          <p className="ib-chips">
             <span style={{ "--chip": "#1e6b52" } as CSSProperties}>Customer</span>
           </p>
         </div>
-        <div className="dk-side-card">
+        <div className="ib-side-card">
           <b>Notes</b>
           <p>Weekly, Thursdays. Has a cat; keep the study door shut.</p>
         </div>
@@ -602,7 +602,7 @@ function Who({ name, hue, logo }: { name: string; hue: number; logo: string }) {
   }
   const letters = name.replace(/[^\p{L}\s]/gu, "").trim()
   return (
-    <span className="dk-who" style={style}>
+    <span className="ib-who" style={style}>
       {letters
         ? letters
             .split(/\s+/)

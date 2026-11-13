@@ -1,5 +1,5 @@
-/** Deskclerk's mark: the bell on a front desk, in the text's own colour. */
-export function DeskclerkMark({ className }: { className?: string }) {
+/** Inboxclerk's mark: a reception bell, in the text's own colour. */
+export function InboxclerkMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden className={className}>
       <circle cx="16" cy="7" r="2.5" />

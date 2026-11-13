@@ -23,12 +23,12 @@ type App = Context<Types>
 const SCOPE = "inbox:write contacts:write connections:write"
 const LOOPBACK = ["localhost", "127.0.0.1", "[::1]"]
 // Superclerk can't read a client document on someone's own computer, so a copy running there signs in as
-// deskclerk.io, whose document lists this computer’s callback.
-const LOCAL_CLIENT_ID = "https://deskclerk.io/oauth/client.json"
-const SESSION_COOKIE = "deskclerk_session"
+// inboxclerk.io, whose document lists this computer’s callback.
+const LOCAL_CLIENT_ID = "https://inboxclerk.io/oauth/client.json"
+const SESSION_COOKIE = "inboxclerk_session"
 // What a sealed sign-in is for, so a value sealed for another purpose never reads as one.
 const SIGNED_IN = "signed-in"
-const SIGN_IN_COOKIE = "deskclerk_signin"
+const SIGN_IN_COOKIE = "inboxclerk_signin"
 const SESSION_SECONDS = 365 * 86_400
 // Longer than Superclerk gives a person to approve, so its limit is the one they meet.
 const SIGN_IN_SECONDS = 3600
@@ -118,7 +118,7 @@ app.onError((error, c) => {
   if (error instanceof HTTPException) return error.getResponse()
   // Superclerk couldn't be reached, or this copy is set up wrong. The Worker's logs say which.
   console.error(error)
-  const problem = "Deskclerk hit a problem. Try again in a moment."
+  const problem = "Inboxclerk hit a problem. Try again in a moment."
   return c.req.path.startsWith("/oauth/")
     ? home(c, problem)
     : c.json({ error: { code: "bad_gateway", message: problem } }, 502)
@@ -132,7 +132,7 @@ app.get("/oauth/client.json", (c) => {
   const { origin } = new URL(c.req.url)
   return c.json({
     client_id: `${origin}/oauth/client.json`,
-    client_name: "Deskclerk",
+    client_name: "Inboxclerk",
     client_uri: origin,
     redirect_uris: [origin, ...LOOPBACK.map((host) => `http://${host}`)].map((site) => `${site}/oauth/callback`),
     token_endpoint_auth_method: "none",
@@ -225,7 +225,7 @@ app.all("/mcp", async (c) => {
   if (answer && answer.status !== 401) return answer
   // An unknown token, or one whose sign-in has ended. Superclerk's own sign-in can't connect an assistant here, so its
   // challenge isn't passed on.
-  const message = "Copy a new token from Deskclerk’s AI assistants page."
+  const message = "Copy a new token from Inboxclerk’s AI assistants page."
   return c.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message } }, 401)
 })
 

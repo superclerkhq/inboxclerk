@@ -1,6 +1,6 @@
 import { Superclerk } from "@superclerk/sdk"
 
-const SIGNED_OUT = "Deskclerk was signed out of Superclerk. Sign in again."
+const SIGNED_OUT = "Inboxclerk was signed out of Superclerk. Sign in again."
 
 /** Calls go through this app's Worker, which adds the real key. */
 export const superclerk = new Superclerk({
