@@ -8,6 +8,8 @@ import { errorMessage } from "@/lib/errors"
 import { t } from "@/lib/i18n"
 import {
   appTitle,
+  conversationName,
+  formatPhone,
   useConversation,
   useMessages,
   useReply,
@@ -18,7 +20,7 @@ import {
 } from "@/lib/inbox"
 import { cn } from "@/lib/utils"
 import { ConversationStatusActions } from "./conversation-status"
-import { ConversationAvatar, formatUpcoming, LoadMore, MutationError, ThreadNotice } from "./ui"
+import { ConversationAvatar, formatUpcoming, LoadMore, MutationError } from "./ui"
 
 // How long the AI steps back after someone on your team replies (Superclerk's staff pause).
 const STAFF_REPLY_PAUSE_MINUTES = 10
@@ -65,39 +67,29 @@ function OpenThread({ conversation }: { conversation: Conversation }) {
   const messages = useMessages(conversation.id)
   const responder = useResponder(conversation.id)
   const update = useUpdateConversation()
-  const responderKind = conversation.responder.kind
-  const app = appTitle(conversation.appID)
+  const [replyTo, setReplyTo] = useState<ConversationMessage>()
+  const name = conversationName(conversation)
+  // Nobody answers a conversation that is off, and there is nothing to reply with.
+  const off = conversation.responder.kind === "off"
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-background" aria-label={conversation.title}>
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-background" aria-label={name}>
       <header className="shrink-0 px-3 py-2.5 sm:px-6 sm:pb-2 sm:pt-6">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2 lg:flex-nowrap lg:gap-x-3">
           <BackLink />
           <ConversationAvatar
-            name={conversation.contactName ?? conversation.title}
+            name={name}
             seed={conversation.contactID ?? conversation.id}
             appID={conversation.appID}
             className="size-8"
           />
           <div className="min-w-0 flex-1">
-            <h2 className="bidi-auto truncate text-sm font-semibold text-foreground">{conversation.title}</h2>
+            <h2 className="bidi-auto truncate text-sm font-semibold text-foreground">{name}</h2>
+            {/* Which of the business's accounts it came in on, such as the line a customer texted. */}
             <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-              {[app, conversation.accountLabel].join(" · ")}
+              {[appTitle(conversation.appID), formatPhone(conversation.accountLabel)].join(" · ")}
             </p>
           </div>
           <div className="flex w-full items-center justify-end gap-1 sm:w-auto sm:shrink-0">
-            {/* While your team holds the conversation, its banner owns the controls. */}
-            {responderKind === "ai" || responderKind === "testers_only" ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => responder.mutate("team")}
-                disabled={responder.isPending}
-                title={t("Take over replies for this conversation")}
-              >
-                {t("Take over")}
-              </Button>
-            ) : null}
             <ConversationStatusActions
               conversation={conversation}
               pending={update.isPending}
@@ -111,35 +103,79 @@ function OpenThread({ conversation }: { conversation: Conversation }) {
           </div>
         </div>
       </header>
-
-      <ResponderBanner
+      <div className="mx-auto w-full max-w-3xl px-4 empty:hidden sm:px-6">
+        <MutationError error={update.error} />
+      </div>
+      <Transcript
+        conversation={conversation}
+        query={messages}
+        replyTo={replyTo}
+        onReplyTo={off ? undefined : (message) => setReplyTo(replyTo?.id === message.id ? undefined : message)}
+      />
+      {/* Who answers, and what went wrong changing it, stay beside the reply box however far back the thread is
+      scrolled. */}
+      <div className="mx-auto w-full max-w-3xl px-4 empty:hidden sm:px-6">
+        <MutationError error={responder.error} />
+      </div>
+      <ResponderLine
         conversation={conversation}
         pending={responder.isPending}
         onChange={(next) => responder.mutate(next)}
       />
-      {responderKind === "off" ? (
-        <ThreadNotice>
-          <p>{t("This conversation is turned off, so nobody answers here and new messages are ignored.")}</p>
-        </ThreadNotice>
-      ) : responderKind === "testers_only" ? (
-        <ThreadNotice>
-          <p>{t("This channel is in testing, so only testers get answers.")}</p>
-        </ThreadNotice>
-      ) : null}
-      {[responder.error, update.error].map((error, index) =>
-        error ? (
-          <div key={index} className="mx-auto mb-2 w-full max-w-3xl px-4 sm:px-6">
-            <MutationError error={error} />
-          </div>
-        ) : null,
+      {off ? null : (
+        <Composer
+          conversation={conversation}
+          replyTo={replyTo}
+          onReplied={() => setReplyTo(undefined)}
+          onCancelReply={() => setReplyTo(undefined)}
+        />
       )}
-      <Transcript conversation={conversation} query={messages} />
     </section>
   )
 }
 
-/** While your team answers the conversation, why, and how to give it back to the AI. */
-function ResponderBanner({
+const HELD = "bg-foreground/60"
+const IDLE = "bg-muted-foreground/50"
+// Each state's dot, and whether someone can take the conversation over or hand it back from there.
+const STATE: Record<Conversation["responder"]["kind"], { dot: string; takeOver?: true; handBack?: true }> = {
+  ai: { dot: "bg-emerald-500", takeOver: true },
+  testers_only: { dot: IDLE, takeOver: true },
+  paused: { dot: HELD, takeOver: true, handBack: true },
+  team: { dot: HELD, handBack: true },
+  handed_off: { dot: "bg-amber-500", handBack: true },
+  ai_off: { dot: IDLE },
+  off: { dot: IDLE },
+}
+
+// Who answers now, in a few words, and what it means for the next message. A hand-off's reason is the AI's own words:
+// what a person has to do.
+function responderWords(responder: Conversation["responder"], agent: string) {
+  switch (responder.kind) {
+    case "ai":
+      return {
+        title: t("{agent} answers", { agent }),
+        detail: t("Replying pauses it for {count} minutes", { count: STAFF_REPLY_PAUSE_MINUTES }),
+      }
+    case "testers_only":
+      return { title: t("This channel is in testing, so only testers get answers."), detail: null }
+    case "paused":
+      return {
+        title: t("{agent} is paused until {time}", { agent, time: formatUpcoming(Date.parse(responder.until)) }),
+        detail: null,
+      }
+    case "team":
+      return { title: t("You have this chat"), detail: t("{agent} stays out until you hand it back.", { agent }) }
+    case "handed_off":
+      return { title: responder.reason, detail: null }
+    case "ai_off":
+      return { title: t("AI doesn't answer messages here"), detail: t("New messages wait for your team.") }
+    case "off":
+      return { title: t("Nobody answers here: the account or this conversation is turned off."), detail: null }
+  }
+}
+
+/** Who answers the conversation, in one line above the reply box, and the one thing to do about it. */
+function ResponderLine({
   conversation,
   pending,
   onChange,
@@ -148,54 +184,32 @@ function ResponderBanner({
   pending: boolean
   onChange: (responder: "team" | "ai") => void
 }) {
-  const responder = conversation.responder
+  const { responder } = conversation
   const agent = conversation.agent.name
-  const copy =
-    responder.kind === "handed_off"
-      ? { title: t("AI handed this to your team"), detail: responder.reason }
-      : responder.kind === "team"
-        ? { title: t("Your team has this chat"), detail: t("The AI stays out until you hand it back.") }
-        : responder.kind === "paused"
-          ? {
-              title: t("AI paused while your team replies"),
-              detail: t("It picks the chat back up at {time} and answers anything still waiting.", {
-                time: formatUpcoming(Date.parse(responder.until)),
-              }),
-            }
-          : responder.kind === "ai_off"
-            ? { title: t("AI is off here"), detail: t("New messages wait for your team.") }
-            : undefined
-  if (!copy) return null
+  const words = responderWords(responder, agent)
+  const state = STATE[responder.kind]
   return (
-    <ThreadNotice attention={responder.kind === "handed_off"}>
-      <div className="min-w-0 flex-1">
-        <p className="flex min-w-0 items-baseline gap-1.5">
-          <span className="shrink-0 font-medium text-foreground">{copy.title}</span>
-          <span aria-hidden className="text-muted-foreground/60">
-            ·
+    <div role="status" className="mx-auto w-full max-w-3xl px-4 pb-1.5 pt-2 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted-foreground">
+        <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", state.dot)} />
+        <p className="min-w-0 flex-1 break-words">
+          <span dir={responder.kind === "handed_off" ? "auto" : undefined} className="font-medium text-foreground/85">
+            {words.title}
           </span>
-          <span className="bidi-auto min-w-0 truncate text-[12.5px] text-muted-foreground" title={agent}>
-            {agent}
-          </span>
+          {words.detail ? <span> · {words.detail}</span> : null}
         </p>
-        {/* A hand-off's reason is the AI's own words. */}
-        <p dir={responder.kind === "handed_off" ? "auto" : undefined} className="mt-0.5 break-words leading-5">
-          {copy.detail}
-        </p>
-      </div>
-      {responder.kind === "ai_off" ? null : (
-        <span className="flex shrink-0 items-center gap-1.5 self-start">
-          {responder.kind === "paused" ? (
-            <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => onChange("team")}>
-              {t("Take over")}
-            </Button>
-          ) : null}
-          <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => onChange("ai")}>
-            {t("Hand back to AI")}
+        {state.takeOver ? (
+          <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => onChange("team")}>
+            {t("Take over")}
           </Button>
-        </span>
-      )}
-    </ThreadNotice>
+        ) : null}
+        {state.handBack ? (
+          <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => onChange("ai")}>
+            {t("Hand back to {agent}", { agent })}
+          </Button>
+        ) : null}
+      </div>
+    </div>
   )
 }
 
@@ -211,72 +225,71 @@ const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Dat
  * What was said, newest at the bottom. The list scrolls from its end (column-reverse), so it opens on the newest message
  * and stays there as new ones arrive, while one scrolled back to read stays put.
  */
-function Transcript({ conversation, query }: { conversation: Conversation; query: MessagesQuery }) {
-  const [replyTo, setReplyTo] = useState<ConversationMessage>()
+function Transcript({
+  conversation,
+  query,
+  replyTo,
+  onReplyTo,
+}: {
+  conversation: Conversation
+  query: MessagesQuery
+  replyTo: ConversationMessage | undefined
+  // Absent where nobody may reply.
+  onReplyTo?: (message: ConversationMessage) => void
+}) {
   // Newest first, as the API pages them.
   const messages = query.data?.pages.flatMap((page) => page.items) ?? []
-  const canReply = conversation.responder.kind !== "off"
   return (
-    <>
-      <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain">
-        <ol className="mx-auto flex w-full max-w-3xl flex-col-reverse gap-1 px-4 pb-4 pt-2 sm:px-6">
-          {messages.map((message, index) => {
-            const at = Date.parse(message.createdAt)
-            const older = messages[index + 1]
-            return (
-              <li key={message.id} className="flex flex-col-reverse">
-                <Message
-                  message={message}
-                  conversation={conversation}
-                  replying={replyTo?.id === message.id}
-                  onReply={
-                    canReply && message.direction === "received" && message.deletedAt === null
-                      ? () => setReplyTo(replyTo?.id === message.id ? undefined : message)
-                      : undefined
-                  }
-                />
-                {older === undefined || !sameDay(Date.parse(older.createdAt), at) ? (
-                  <p className="py-3 text-center text-[11px] font-medium text-muted-foreground">{dayLabel(at)}</p>
-                ) : null}
-              </li>
-            )
-          })}
-          {query.hasNextPage ? (
-            <li>
-              <LoadMore
-                label={t("Load earlier messages")}
-                loading={query.isFetchingNextPage}
-                onClick={() => void query.fetchNextPage()}
+    <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain">
+      <ol className="mx-auto flex w-full max-w-3xl flex-col-reverse gap-1 px-4 pb-4 pt-2 sm:px-6">
+        {messages.map((message, index) => {
+          const at = Date.parse(message.createdAt)
+          const older = messages[index + 1]
+          return (
+            <li key={message.id} className="flex flex-col-reverse">
+              <Message
+                message={message}
+                conversation={conversation}
+                replying={replyTo?.id === message.id}
+                onReply={
+                  onReplyTo && message.direction === "received" && message.deletedAt === null
+                    ? () => onReplyTo(message)
+                    : undefined
+                }
               />
+              {older === undefined || !sameDay(Date.parse(older.createdAt), at) ? (
+                <p className="py-3 text-center text-[11px] font-medium text-muted-foreground">{dayLabel(at)}</p>
+              ) : null}
             </li>
-          ) : null}
-        </ol>
-        {query.isPending ? <LoadingState message={t("Loading messages…")} /> : null}
-        {query.error ? (
-          <p role="alert" className="px-6 py-3 text-center text-xs text-destructive">
-            {errorMessage(query.error, t("Could not load messages"))}
-          </p>
+          )
+        })}
+        {query.hasNextPage ? (
+          <li>
+            <LoadMore
+              label={t("Load earlier messages")}
+              loading={query.isFetchingNextPage}
+              onClick={() => void query.fetchNextPage()}
+            />
+          </li>
         ) : null}
-        {query.isSuccess && messages.length === 0 ? (
-          <p className="m-auto text-sm text-muted-foreground">{t("No messages yet.")}</p>
-        ) : null}
-      </div>
-      {canReply ? (
-        <Composer
-          conversation={conversation}
-          replyTo={replyTo}
-          onReplied={() => setReplyTo(undefined)}
-          onCancelReply={() => setReplyTo(undefined)}
-        />
+      </ol>
+      {query.isPending ? <LoadingState message={t("Loading messages…")} /> : null}
+      {query.error ? (
+        <p role="alert" className="px-6 py-3 text-center text-xs text-destructive">
+          {errorMessage(query.error, t("Could not load messages"))}
+        </p>
       ) : null}
-    </>
+      {query.isSuccess && messages.length === 0 ? (
+        <p className="m-auto text-sm text-muted-foreground">{t("No messages yet.")}</p>
+      ) : null}
+    </div>
   )
 }
 
 function authorLabel(message: ConversationMessage, conversation: Conversation) {
   if (message.author === "ai") return conversation.agent.name
   if (message.author === "staff") return t("Your team")
-  if (message.author === "customer") return conversation.title
+  if (message.author === "customer") return conversationName(conversation)
   return t("Automated")
 }
 
@@ -402,7 +415,6 @@ function Composer({
   // A retry of the same words keeps its key, so a reply whose answer was lost goes out once; new words get a new one.
   const attempt = useRef<{ text: string; inReplyTo?: string; idempotencyKey: string }>(undefined)
   const app = appTitle(conversation.appID)
-  const aiAnswers = conversation.responder.kind === "ai"
 
   function send(event?: FormEvent) {
     event?.preventDefault()
@@ -449,11 +461,7 @@ function Composer({
             dir="auto"
             rows={1}
             aria-label={t("Reply on {app}", { app })}
-            placeholder={
-              aiAnswers
-                ? t("Reply on {app} · the AI steps back for {count} minutes", { app, count: STAFF_REPLY_PAUSE_MINUTES })
-                : t("Reply on {app}", { app })
-            }
+            placeholder={t("Reply…")}
             value={text}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {

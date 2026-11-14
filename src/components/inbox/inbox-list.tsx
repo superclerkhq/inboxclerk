@@ -7,7 +7,15 @@ import { EmptyState } from "@/components/common/empty-state"
 import { SHELF_ENTER, SHELF_ROW_ACTIVE } from "@/components/shelf-link"
 import { PRESS } from "@/components/ui/styles"
 import { t } from "@/lib/i18n"
-import { accountKey, accountsQuery, appLogo, useConversations, type Conversation, type InboxView } from "@/lib/inbox"
+import {
+  accountKey,
+  accountsQuery,
+  appLogo,
+  conversationName,
+  useConversations,
+  type Conversation,
+  type InboxView,
+} from "@/lib/inbox"
 import { cn } from "@/lib/utils"
 import { hiddenLabel } from "./conversation-status"
 import { ConversationAvatar, formatTime, formatUpcoming, List } from "./ui"
@@ -22,7 +30,7 @@ const tabs: ReadonlyArray<{ value: InboxView; label: string }> = [
 const emptyStates: Record<InboxView, { title: string; description: string }> = {
   needs_you: {
     title: t("Nothing needs you"),
-    description: t("Conversations the AI hands over, or that you take over, show up here."),
+    description: t("Handoffs, and customers no AI answers, show up here."),
   },
   ai: {
     title: t("The AI is not answering anyone"),
@@ -31,24 +39,18 @@ const emptyStates: Record<InboxView, { title: string; description: string }> = {
   all: { title: t("No conversations yet"), description: t("Conversations with your customers will appear here.") },
 }
 
-/** A person, not the AI, answers the conversation's customer next. */
-function personAnswers(conversation: Conversation) {
-  const kind = conversation.responder.kind
-  return kind === "handed_off" || kind === "team" || kind === "paused" || kind === "testers_only" || kind === "ai_off"
-}
-
 // One word or two before the last message, only when the row is not simply the AI answering an open conversation.
-function rowNote(conversation: Conversation): { text: string; attention: boolean } | undefined {
+// Whether it needs a person is the server's to say (`needsYou`), which the row marks with its dot.
+function rowNote(conversation: Conversation): string | undefined {
   const responder = conversation.responder
-  if (responder.kind === "off") return { text: t("Off"), attention: false }
-  if (conversation.status === "resolved") return { text: t("Resolved"), attention: false }
-  if (conversation.status === "waiting") return { text: hiddenLabel(conversation), attention: false }
-  if (responder.kind === "handed_off") return { text: t("Handed off"), attention: true }
-  if (responder.kind === "team") return { text: t("Your team"), attention: false }
-  if (responder.kind === "paused")
-    return { text: t("AI back at {time}", { time: formatUpcoming(Date.parse(responder.until)) }), attention: false }
-  if (responder.kind === "testers_only") return { text: t("Channel in testing"), attention: false }
-  if (responder.kind === "ai_off") return { text: t("AI off"), attention: true }
+  if (responder.kind === "off") return t("Off")
+  if (conversation.status === "resolved") return t("Resolved")
+  if (conversation.status === "waiting") return hiddenLabel(conversation)
+  if (responder.kind === "handed_off") return t("Handed off")
+  if (responder.kind === "team") return t("Your team")
+  if (responder.kind === "paused") return t("AI back at {time}", { time: formatUpcoming(Date.parse(responder.until)) })
+  if (responder.kind === "testers_only") return t("Channel in testing")
+  if (responder.kind === "ai_off") return t("No AI")
   return undefined
 }
 
@@ -240,8 +242,7 @@ function InboxRow({
   channel: string | undefined
 }) {
   const note = rowNote(conversation)
-  // The customer waits on a person: what the AI is still answering, or what is later or done, owes nobody a reply.
-  const waiting = conversation.needsReply && conversation.status === "open" && personAnswers(conversation)
+  const name = conversationName(conversation)
   return (
     <Link
       to="/"
@@ -258,7 +259,7 @@ function InboxRow({
       )}
     >
       <ConversationAvatar
-        name={conversation.contactName ?? conversation.title}
+        name={name}
         seed={conversation.contactID ?? conversation.id}
         appID={conversation.appID}
         className="size-8"
@@ -268,10 +269,10 @@ function InboxRow({
           <span
             className={cn(
               "bidi-auto min-w-0 flex-1 truncate text-[13px] text-foreground",
-              waiting ? "font-semibold" : "font-medium",
+              conversation.needsYou ? "font-semibold" : "font-medium",
             )}
           >
-            {conversation.title}
+            {name}
           </span>
           <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
             {formatTime(Date.parse(conversation.lastActivityAt))}
@@ -279,27 +280,21 @@ function InboxRow({
         </span>
         <span className="mt-0.5 flex min-w-0 items-center gap-2">
           <span
-            className={cn("min-w-0 flex-1 truncate text-xs", waiting ? "text-foreground/80" : "text-muted-foreground")}
+            className={cn(
+              "min-w-0 flex-1 truncate text-xs",
+              conversation.needsYou ? "text-foreground/80" : "text-muted-foreground",
+            )}
           >
-            {note ? (
-              <span
-                className={cn(
-                  "font-medium",
-                  note.attention ? "text-amber-700 dark:text-amber-300" : "text-foreground/75",
-                )}
-              >
-                {note.text} ·{" "}
-              </span>
-            ) : null}
+            {note ? <span className="font-medium text-foreground/75">{note} · </span> : null}
             <span className="bidi-auto">
               {conversation.responder.kind === "handed_off"
                 ? conversation.responder.reason
                 : (conversation.preview ?? t("{account} conversation", { account: conversation.accountLabel }))}
             </span>
           </span>
-          {waiting ? (
-            <span title={t("Waiting for your reply")} className="size-2 shrink-0 rounded-full bg-brand">
-              <span className="sr-only">{t("Waiting for your reply")}</span>
+          {conversation.needsYou ? (
+            <span title={t("Needs you")} className="size-2 shrink-0 rounded-full bg-brand">
+              <span className="sr-only">{t("Needs you")}</span>
             </span>
           ) : null}
         </span>

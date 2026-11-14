@@ -30,6 +30,20 @@ const INBOX_APPS: Record<string, { title: string; logo: string }> = {
   telnyx: { title: "Phone line", logo: "/logos/phone.svg" },
 }
 
+/** A phone number as people read it: a US or Canadian number in groups, +1 415 555 0142; any other stays as dialed. */
+export function formatPhone(value: string) {
+  const match = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(value)
+  return match ? `+1 ${match[1]} ${match[2]} ${match[3]}` : value
+}
+
+/**
+ * Who a conversation is with, as every part of the inbox names them: the linked contact, else what the channel calls
+ * them without its app's prefix ("WhatsApp · Ana" is Ana), and a phone number as people read it.
+ */
+export function conversationName(conversation: Pick<Conversation, "contactName" | "title">) {
+  return formatPhone(conversation.contactName ?? conversation.title.split(" · ").at(-1)!)
+}
+
 export const appTitle = (appID: string) => INBOX_APPS[appID]?.title ?? appID
 export const appLogo = (appID: string) => INBOX_APPS[appID]?.logo
 

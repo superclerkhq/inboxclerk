@@ -4,7 +4,15 @@ import { Plus } from "@phosphor-icons/react"
 import { BusyButton, Button } from "@/components/common/button"
 import { fieldTone, TextInput } from "@/components/common/form"
 import { t } from "@/lib/i18n"
-import { useAddNote, useContact, useConversation, useCreateContact, useNotes, type Conversation } from "@/lib/inbox"
+import {
+  conversationName,
+  useAddNote,
+  useContact,
+  useConversation,
+  useCreateContact,
+  useNotes,
+  type Conversation,
+} from "@/lib/inbox"
 import { cn } from "@/lib/utils"
 import { Avatar, ConversationAvatar, formatDateTime, MutationError, primaryIdentity } from "./ui"
 
@@ -44,19 +52,13 @@ function Widget({ title, action, children }: { title: string; action?: ReactNode
 /** A conversation with no contact yet: who it's with, and a contact made for them in one step. */
 function Unlinked({ conversation }: { conversation: Conversation }) {
   const [creating, setCreating] = useState(false)
+  const name = conversationName(conversation)
   return (
     <section aria-label={t("Customer")} className={WIDGET}>
       <div className="flex min-w-0 items-center gap-3">
-        <ConversationAvatar
-          name={conversation.title}
-          seed={conversation.id}
-          appID={conversation.appID}
-          className="size-10"
-        />
+        <ConversationAvatar name={name} seed={conversation.id} appID={conversation.appID} className="size-10" />
         <span className="min-w-0 flex-1">
-          <span className="bidi-auto block truncate text-[15px] font-semibold text-foreground">
-            {conversation.title}
-          </span>
+          <span className="bidi-auto block truncate text-[15px] font-semibold text-foreground">{name}</span>
           <span className={cn("block truncate", QUIET)}>{t("Not linked to a contact")}</span>
         </span>
       </div>
@@ -73,7 +75,7 @@ function Unlinked({ conversation }: { conversation: Conversation }) {
 
 function CreateContact({ conversation, onCancel }: { conversation: Conversation; onCancel: () => void }) {
   const create = useCreateContact(conversation)
-  const [name, setName] = useState(conversation.title)
+  const [name, setName] = useState(conversationName(conversation))
   const [reach, setReach] = useState("")
 
   function submit(event: FormEvent) {

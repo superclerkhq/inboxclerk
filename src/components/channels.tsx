@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowUpRight, CircleNotch, Robot, Sparkle, WarningCircle } from "@phosphor-icons/react"
 
 import { Button } from "@/components/common/button"
 import { ErrorState, LoadingState } from "@/components/common/empty-state"
-import { Field, fieldTone } from "@/components/common/form"
+import { Field, fieldTone, TextInput } from "@/components/common/form"
 import { ConfirmDialog, FormDialog, FormError } from "@/components/common/form-dialog"
 import { PageBody, PageHeader } from "@/components/common/page"
 import { SelectMenu } from "@/components/common/select-menu"
@@ -208,31 +208,32 @@ function SetUpDialog({ account, onOpenChange }: { account: InboxAccount; onOpenC
   const setUp = useSetUpAI()
   const [chosen, setChosen] = useState<string>()
   const template = templates.find((entry) => entry.id === chosen) ?? templates[0]
-  // One key per try of these choices, so a retry after a lost answer continues the same setup.
-  const [attempt] = useState(() => crypto.randomUUID())
+  // The template offers a name nobody in the workspace goes by; the owner may give it another.
+  const [named, setNamed] = useState<string>()
+  const offered = template?.settings.agent.kind === "own" ? template.settings.agent.name : undefined
+  const name = named ?? offered
+  // The same choices keep one key until they succeed, so a retry after a lost answer continues that setup; other
+  // choices are another setup. The API takes only a UUIDv4.
+  const keys = useRef(new Map<string, string>())
   const replacing = account.ai?.answeredBy !== null && account.ai?.answeredBy !== undefined
 
   function submit(event: FormEvent) {
     event.preventDefault()
     if (!template) return
+    const { agent, sendingHours } = template.settings
+    const settings = {
+      ...template.settings,
+      agent: agent.kind === "own" ? { ...agent, name: name!.trim() } : agent,
+      // A phone line's AI texts customers first only within hours its owner chose, on their clock.
+      ...(sendingHours && {
+        sendingHours: { ...sendingHours, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      }),
+    }
+    const choice = JSON.stringify([template.id, template.version, settings])
+    const idempotencyKey = keys.current.get(choice) ?? crypto.randomUUID()
+    keys.current.set(choice, idempotencyKey)
     setUp.mutate(
-      {
-        account,
-        templateID: template.id,
-        version: template.version,
-        replace: replacing,
-        // A phone line's AI texts customers first only within hours its owner chose, on their clock.
-        settings: template.settings.sendingHours
-          ? {
-              ...template.settings,
-              sendingHours: {
-                ...template.settings.sendingHours,
-                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-              },
-            }
-          : undefined,
-        idempotencyKey: `${attempt}-${template.id}`,
-      },
+      { account, templateID: template.id, version: template.version, replace: replacing, settings, idempotencyKey },
       { onSuccess: () => onOpenChange(false) },
     )
   }
@@ -244,12 +245,24 @@ function SetUpDialog({ account, onOpenChange }: { account: InboxAccount; onOpenC
       description={t("It answers everyone who writes to this account from the moment you turn it on.")}
       pending={setUp.isPending}
       submitLabel={t("Turn on AI")}
-      submitDisabled={!template}
+      submitDisabled={!template || (offered !== undefined && !name?.trim())}
       onSubmit={submit}
       onOpenChange={onOpenChange}
     >
       {template ? (
         <>
+          {offered !== undefined ? (
+            <Field label={t("Its name")}>
+              <TextInput
+                dir="auto"
+                aria-label={t("Its name")}
+                value={name}
+                maxLength={60}
+                required
+                onChange={(event) => setNamed(event.target.value)}
+              />
+            </Field>
+          ) : null}
           {templates.length > 1 ? (
             <Field label={t("Its job")}>
               <SelectMenu
@@ -341,10 +354,12 @@ function SettingsForm({
   onOpenChange: (open: boolean) => void
 }) {
   const save = useSaveSettings(account)
+  const own = settings.agent.kind === "own" ? settings.agent : undefined
   const [goal, setGoal] = useState(settings.goal)
-  const [instructions, setInstructions] = useState(settings.agent.kind === "own" ? settings.agent.instructions : "")
+  const [name, setName] = useState(own?.name ?? "")
+  const [instructions, setInstructions] = useState(own?.instructions ?? "")
   const dirty =
-    goal !== settings.goal || (settings.agent.kind === "own" && instructions !== settings.agent.instructions)
+    goal !== settings.goal || (own !== undefined && (name !== own.name || instructions !== own.instructions))
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -354,8 +369,7 @@ function SettingsForm({
         settings: {
           ...settings,
           goal: goal.trim(),
-          agent:
-            settings.agent.kind === "own" ? { ...settings.agent, instructions: instructions.trim() } : settings.agent,
+          agent: own ? { ...own, name: name.trim(), instructions: instructions.trim() } : settings.agent,
         },
       },
       { onSuccess: () => onOpenChange(false) },
@@ -369,11 +383,23 @@ function SettingsForm({
       description={t("Saving puts these live at once: the next conversation runs on them.")}
       pending={save.isPending}
       dirty={dirty}
-      submitDisabled={!dirty || !goal.trim()}
+      submitDisabled={!dirty || !goal.trim() || (own !== undefined && !name.trim())}
       onSubmit={submit}
       onOpenChange={onOpenChange}
     >
-      {settings.agent.kind === "own" ? (
+      {own ? (
+        <Field label={t("Its name")}>
+          <TextInput
+            dir="auto"
+            aria-label={t("Its name")}
+            value={name}
+            maxLength={60}
+            required
+            onChange={(event) => setName(event.target.value)}
+          />
+        </Field>
+      ) : null}
+      {own ? (
         <Field label={t("Who it is")}>
           <textarea
             dir="auto"

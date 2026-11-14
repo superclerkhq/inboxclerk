@@ -191,20 +191,3 @@ export function MutationError({ error }: { error: unknown }) {
     </p>
   )
 }
-
-/** A note pinned under a conversation's header, in line with its messages. `attention` marks one to act on. */
-export function ThreadNotice({ attention = false, children }: { attention?: boolean; children: ReactNode }) {
-  return (
-    <div className="mx-auto mb-2 w-full max-w-3xl px-4 sm:px-6">
-      <div
-        role="status"
-        className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-foreground/[0.035] px-3.5 py-2.5 text-[13px] text-foreground/80"
-      >
-        {attention ? (
-          <span aria-hidden className="mt-[7px] size-1.5 shrink-0 self-start rounded-full bg-amber-500" />
-        ) : null}
-        {children}
-      </div>
-    </div>
-  )
-}
