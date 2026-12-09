@@ -12,9 +12,9 @@ Inboxclerk runs on the [Superclerk API](https://docs.superclerk.com). There's no
 
 - **The inbox.** Every conversation, newest first, under Needs you, Handled by AI or All, for every channel or one at a time, with search.
 - **The thread.** What the customer and the AI said, with delivery status on everything sent. Reply as yourself, quote a customer's message, take a conversation over from the AI, hand it back, resolve it or hide it until later.
-- **The customer.** The contact beside the conversation, with their stage, tags and your team's notes; create one in a click when it's someone new.
+- **The customer.** The contact beside the conversation, with their stage, tags, emails and phones, your team's notes and their other conversations. Link someone you already know, or make a contact in a click.
+- **Contacts.** Everyone you talk to, with search and filters by stage and tag. Rename, merge duplicates, archive, and open each one's conversations.
 - **Channels.** Connect Instagram, Messenger and Gmail right here, set AI up on an account from a ready-made job, change what it's told, or take an account out of the inbox.
-- **An MCP server**, so Claude Code, Codex, Cursor or any MCP client can read conversations, reply to customers and keep contacts for you.
 
 ## Deploy your own
 
@@ -23,7 +23,7 @@ It takes about two minutes, and Cloudflare's free plan covers it.
 1. Click **Deploy to Cloudflare** above and sign in to Cloudflare.
 2. Connect GitHub or GitLab. Cloudflare creates a copy of this repo in your account.
 3. Cloudflare asks for one secret, `SESSION_SECRET`. Paste any long random string: `openssl rand -base64 32` makes one. Leave `SUPERCLERK_URL` as it is.
-4. Deploy, then open the address Cloudflare gives your Worker (it ends in `workers.dev`) and click **Get started free**.
+4. Deploy, then open the address Cloudflare gives your Worker (it ends in `workers.dev`) and click **Sign in with Superclerk**.
 
 Every push to your copy's `main` branch redeploys it.
 
@@ -47,11 +47,11 @@ bun run dev
 
 Open <http://localhost:5173> and sign in. Superclerk can't reach your computer to read its address, so a local copy signs in as inboxclerk.io, which allows sending you back to localhost.
 
-The screens live in `src/components`, the calls to Superclerk in `src/lib/inbox.ts`, and the whole server is one file, `worker/index.ts`, built on [Hono](https://hono.dev). `bun test` runs its tests and `bun run typecheck` checks the types; CI runs both on every push.
+The screens live in `src/inbox`, `src/contacts` and `src/channels`, the pieces they share in `src/components/ui.tsx`, the calls to Superclerk in `src/api.ts`, and the whole server is one file, `worker/index.ts`, built on [Hono](https://hono.dev). `bun test` runs its tests and `bun run typecheck` checks the types; CI runs both on every push.
 
 ## How sign-in works
 
-**Get started free** sends you to Superclerk with a request like this (spaces and line breaks added):
+**Sign in with Superclerk** sends you to Superclerk with a request like this (spaces and line breaks added):
 
 ```
 https://api.superclerk.com/oauth/authorize
@@ -70,20 +70,20 @@ Only workspace admins can approve, and the key acts as the admin who did: Inboxc
 The Worker itself keeps nothing:
 
 ```
-Browser or AI assistant → worker/index.ts on Cloudflare → api.superclerk.com
+Browser → worker/index.ts on Cloudflare → api.superclerk.com
 ```
 
 Your key is encrypted with `SESSION_SECRET` into a cookie that lasts a year, as a standard encrypted JWT ([JWE](https://www.rfc-editor.org/rfc/rfc7516), with [jose](https://github.com/panva/jose)). Page scripts can't read it, and the browser sends it only with Inboxclerk's own requests, over HTTPS. On each call the Worker decrypts it and passes the call on to Superclerk, which enforces the key's scopes: the [backend-for-frontend pattern](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps) for browser apps.
 
 ## AI assistants
 
-Inboxclerk is also an MCP server, at `/mcp`. Its **AI assistants** page gives you a token and a ready command for each client:
+Claude Code, Codex, Cursor or any MCP client can work the same inbox through Superclerk's own MCP server. The client asks you to sign in with Superclerk the first time:
 
 ```sh
-claude mcp add --transport http inboxclerk https://inboxclerk.io/mcp --header "Authorization: Bearer <token>"
+claude mcp add --transport http superclerk https://api.superclerk.com/v1/mcp
 ```
 
-Assistants can do what your sign-in allows: list and read conversations, reply, take over and hand back, change a conversation's status, find and keep contacts, and set AI up on accounts. Signing out of the browser the token came from disconnects them.
+It offers only the tools your sign-in allows. An API key from Settings, Developer API works too, sent as `Authorization: Bearer <key>`.
 
 ## Build on the API
 
@@ -101,7 +101,8 @@ for (const conversation of items) {
 
 ## Good to know
 
-- New messages show up within ten seconds; the app checks again on its own, as Superclerk's own Inbox does.
+- The app checks for news on its own: new conversations show up within 15 seconds, and new messages in the open conversation within 5.
+- Superclerk gives a workspace 120 API requests a minute across all its keys and apps. An open Inboxclerk tab uses about 20.
 - WhatsApp, Telegram, a website chat and phone lines each have a setup of their own, which happens once in the Superclerk app; they show up here afterwards. Instagram, Messenger and Gmail connect right here.
 - An account's messages arrive in the inbox once AI is set up on it. To answer an account yourself alone, set AI up and take each conversation over, or switch its AI off in Superclerk.
 - Replies are text. Attachments customers send show by name.
@@ -109,4 +110,4 @@ for (const conversation of items) {
 
 ## License
 
-[MIT](./LICENSE). The Claude Code, Codex, Cursor, Grok, Gemini and MCP logos come from [LobeHub Icons](https://github.com/lobehub/lobe-icons), also MIT. Each mark belongs to its owner.
+[MIT](./LICENSE). The Claude Code, Codex, Cursor and MCP logos come from [LobeHub Icons](https://github.com/lobehub/lobe-icons), also MIT. Each mark belongs to its owner.

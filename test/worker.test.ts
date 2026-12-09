@@ -73,7 +73,7 @@ test("the client document names this copy, its callback and this computer's", as
   })
 })
 
-test("signing in sends the browser to Superclerk with PKCE and the scopes", async () => {
+test("signing in sends the browser to Superclerk with PKCE and the Inbox's scopes", async () => {
   const { begun, authorize } = await signIn()
   expect(begun.status).toBe(303)
   expect(authorize.origin + authorize.pathname).toBe(`${SUPERCLERK}/oauth/authorize`)
@@ -150,9 +150,9 @@ test("a sign-in the person declines, or one Superclerk refuses, leaves the brows
 
 test("API calls reach Superclerk with the key, and without this app's cookie or site", async () => {
   const { visitor } = await signIn()
-  answer = () => Response.json({ posts: [] })
+  answer = () => Response.json({ items: [], nextCursor: null })
   const response = await visitor.request("/api/v1/conversations?limit=5", { headers: { referer: `${SITE}/` } })
-  expect(await response.json()).toEqual({ posts: [] })
+  expect(await response.json()).toEqual({ items: [], nextCursor: null })
   const forwarded = sent.at(-1)!
   expect(forwarded.url).toBe(`${SUPERCLERK}/v1/conversations?limit=5`)
   expect(forwarded.headers.get("authorization")).toBe(`Bearer ${KEY}`)
@@ -160,7 +160,7 @@ test("API calls reach Superclerk with the key, and without this app's cookie or 
 })
 
 test("a visitor who isn't signed in gets 401, and nothing reaches Superclerk", async () => {
-  for (const path of ["/api/v1/conversations", "/api/assistant-token"]) {
+  for (const path of ["/api/v1/conversations"]) {
     const response = await browser().request(path)
     expect(response.status).toBe(401)
     expect((await response.json()).error.code).toBe("signed_out")
@@ -183,30 +183,6 @@ test("a sign-in lasts a year", async () => {
   expect(await (await visitor.request("/api/session")).json()).toEqual({ workspace: WORKSPACE.name })
   setSystemTime(new Date(Date.now() + 2 * 86_400_000))
   expect(await (await visitor.request("/api/session")).json()).toEqual({ workspace: null })
-})
-
-test("an assistant sends the sign-in as a Bearer token to /mcp", async () => {
-  const { visitor } = await signIn()
-  const { token } = (await (await visitor.request("/api/assistant-token")).json()) as { token: string }
-  expect(token).toBe(visitor.cookies.get("__Host-inboxclerk_session")!)
-  const call = (bearer?: string) =>
-    app.request(`${SITE}/mcp`, { method: "POST", headers: bearer ? { authorization: `Bearer ${bearer}` } : {} }, env)
-
-  answer = () => Response.json({ jsonrpc: "2.0", id: 1, result: { tools: [] } })
-  expect((await call(token)).status).toBe(200)
-  expect(sent.at(-1)!.url).toBe(`${SUPERCLERK}/v1/mcp`)
-  expect(sent.at(-1)!.headers.get("authorization")).toBe(`Bearer ${KEY}`)
-
-  const before = sent.length
-  for (const wrong of [undefined, "not-a-token"]) expect((await call(wrong)).status).toBe(401)
-  expect(sent).toHaveLength(before)
-
-  // The key was revoked: the sign-in has ended, and Superclerk's own sign-in isn't offered in its place.
-  answer = () => new Response(null, { status: 401, headers: { "www-authenticate": "Bearer" } })
-  const ended = await call(token)
-  expect(ended.status).toBe(401)
-  expect(ended.headers.get("www-authenticate")).toBeNull()
-  expect(((await ended.json()) as { error: { message: string } }).error.message).toContain("Copy a new token")
 })
 
 test("signing out revokes the key and forgets the cookie, even when Superclerk can't be reached", async () => {

@@ -15,18 +15,16 @@ type Env = {
 type Session = { key: string; workspace: { id: string; name: string } }
 /** A sign-in waiting for Superclerk to send the browser back: its PKCE verifier. */
 type SignIn = { verifier: string }
-type Types = { Bindings: Env; Variables: { session: Session } }
-type App = Context<Types>
+type App = Context<{ Bindings: Env }>
 
 // What the app asks to do: answer customers in the Inbox, keep their contacts, and connect the accounts they write to.
-// It asks for no list of apps, so every account the Inbox answers shows up here, however it was connected.
+// It names no apps, so every account the Inbox answers shows up here, however it was connected.
 const SCOPE = "inbox:write contacts:write connections:write"
 const LOOPBACK = ["localhost", "127.0.0.1", "[::1]"]
 // Superclerk can't read a client document on someone's own computer, so a copy running there signs in as
-// inboxclerk.io, whose document lists this computer’s callback.
+// inboxclerk.io, whose document lists this computer's callback.
 const LOCAL_CLIENT_ID = "https://inboxclerk.io/oauth/client.json"
 const SESSION_COOKIE = "inboxclerk_session"
-// What a sealed sign-in is for, so a value sealed for another purpose never reads as one.
 const SIGNED_IN = "signed-in"
 const SIGN_IN_COOKIE = "inboxclerk_signin"
 const SESSION_SECONDS = 365 * 86_400
@@ -82,9 +80,6 @@ function signedOut(c: App) {
   return c.json({ error: { code: "signed_out", message: "Sign in with Superclerk first" } }, 401)
 }
 
-/** Superclerk's answer, unless it no longer knows the key, as when the person revoked it there: the sign-in is over. */
-const unlessEnded = (c: App, answer: Response) => (answer.status === 401 ? signedOut(c) : answer)
-
 /** How Superclerk knows this copy: the address of its client document, and where it sends the browser back. */
 function client(c: App) {
   const { origin, hostname } = new URL(c.req.url)
@@ -95,22 +90,16 @@ function client(c: App) {
 }
 
 /** A request passed on to Superclerk with a person's key, and without this app's own cookies and site. */
-const superclerk = (c: App, { key }: Session, path: string) =>
+const superclerk = (c: App, path: string, authorization: string) =>
   proxy(new URL(path, c.env.SUPERCLERK_URL), {
     raw: c.req.raw,
-    headers: {
-      ...c.req.header(),
-      authorization: `Bearer ${key}`,
-      cookie: undefined,
-      origin: undefined,
-      referer: undefined,
-    },
+    headers: { ...c.req.header(), authorization, cookie: undefined, origin: undefined, referer: undefined },
     redirect: "manual",
   })
 
-const app = new Hono<Types>()
+const app = new Hono<{ Bindings: Env }>()
 
-// Pages on other sites can't submit a form to the routes that read a cookie. Assistants on /mcp send a token instead.
+// Pages on other sites can't submit a form to the routes that read a cookie.
 app.use("/oauth/*", csrf())
 app.use("/api/*", csrf())
 
@@ -196,7 +185,10 @@ app.get("/oauth/callback", async (c) => {
   return home(c)
 })
 
-/** Signs this browser out, and asks Superclerk to revoke the key its sign-in gave (RFC 7009). */
+/**
+ * Signs this browser out, and asks Superclerk to revoke the key its sign-in gave (RFC 7009). The AI keeps answering
+ * customers: it runs on Superclerk, without this app.
+ */
 app.post("/oauth/signout", async (c) => {
   const current = await readSession(c)
   forget(c, SESSION_COOKIE)
@@ -214,38 +206,17 @@ app.post("/oauth/signout", async (c) => {
   return home(c, revoked ? undefined : problem)
 })
 
-/**
- * Superclerk's MCP server, for an assistant holding the sign-in token from the AI assistants page. The key's scopes
- * decide which tools it lists and runs.
- */
-app.all("/mcp", async (c) => {
-  const [, token] = /^Bearer (.+)$/i.exec(c.req.header("authorization") ?? "") ?? []
-  const signedIn = await unseal<Session>(c.env, SIGNED_IN, token)
-  const answer = signedIn && (await superclerk(c, signedIn, "/v1/mcp"))
-  if (answer && answer.status !== 401) return answer
-  // An unknown token, or one whose sign-in has ended. Superclerk's own sign-in can't connect an assistant here, so its
-  // challenge isn't passed on.
-  const message = "Copy a new token from Inboxclerk’s AI assistants page."
-  return c.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message } }, 401)
-})
-
 // Whether this browser is signed in, and to which workspace.
 app.get("/api/session", async (c) => c.json({ workspace: (await readSession(c))?.workspace.name ?? null }))
 
-// Everything else under /api is for a signed-in person.
-app.use("/api/*", async (c, next) => {
+/** Everything else under /api is Superclerk's own API, called with the person's key, whose scope decides what it may do. */
+app.all("/api/*", async (c) => {
   const current = await readSession(c)
   if (!current) return signedOut(c)
-  c.set("session", current)
-  await next()
+  const path = c.req.path.slice("/api".length) + new URL(c.req.url).search
+  const answer = await superclerk(c, path, `Bearer ${current.key}`)
+  // Superclerk no longer knows the key, as when the person revoked it there: the sign-in is over.
+  return answer.status === 401 ? signedOut(c) : answer
 })
-
-// The same sign-in, for an assistant to send as a Bearer token.
-app.get("/api/assistant-token", (c) => c.json({ token: read(c, SESSION_COOKIE) }))
-
-/** Superclerk's own API, called with the person's key. The key's scopes decide what it may do. */
-app.all("/api/*", async (c) =>
-  unlessEnded(c, await superclerk(c, c.var.session, c.req.path.slice("/api".length) + new URL(c.req.url).search)),
-)
 
 export default app
